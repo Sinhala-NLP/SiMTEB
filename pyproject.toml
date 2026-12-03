@@ -1,15 +1,19 @@
 [project]
-name = "sinhala-mteb"
-version = "0.1.0"
-description = "Sinhala Massive Text Embedding Benchmark"
+name = "simteb"
+version = "0.3.0"
+description = "SiMTEB: Sinhala Massive Text Embedding Benchmark"
 requires-python = ">=3.10"
 
 dependencies = [
-    "mteb",
-    "datasets",
+    "mteb>=2.27.33,<3",
+    "datasets>=3",
     "sentence-transformers",
     "scikit-learn",
+    "scipy",
+    "numpy",
+    "pandas",
     "huggingface-hub",
+    "iterative-stratification",
 ]
 
 [tool.setuptools.packages.find]

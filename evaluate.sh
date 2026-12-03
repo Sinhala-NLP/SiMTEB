@@ -10,6 +10,9 @@
 
 
 
+set -euo pipefail
+
+
 # ============================================================
 # Environment
 # ============================================================
@@ -36,7 +39,6 @@ SCRATCH=/scratch/hpc/37/ranasint
 export HF_HOME="${SCRATCH}/hf_cache"
 export HF_HUB_CACHE="${HF_HOME}/hub"
 export HF_DATASETS_CACHE="${HF_HOME}/datasets"
-export HF_TOKEN=
 
 # ------------------------------------------------------------
 # MTEB
@@ -98,10 +100,10 @@ export PYTHONPATH="${SLURM_SUBMIT_DIR}/src:${PYTHONPATH:-}"
 # Experiment
 # ============================================================
 
-MODEL="intfloat/multilingual-e5-large"
+MODEL="${MODEL:-intfloat/multilingual-e5-large}"
 
 
-BATCH_SIZE=128
+BATCH_SIZE="${BATCH_SIZE:-32}"
 
 
 # ============================================================
