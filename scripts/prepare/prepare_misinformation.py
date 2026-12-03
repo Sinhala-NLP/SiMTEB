@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 
-import argparse
-from collections import Counter
-from pathlib import Path
-from typing import Union
+from __future__ import annotations
 
+import argparse
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
 import pandas as pd
 from datasets import Dataset, DatasetDict
 from sklearn.model_selection import train_test_split
@@ -12,11 +14,9 @@ from sklearn.model_selection import train_test_split
 from simteb.prepare_utils import push_dataset_dict
 
 
-# The CSV version contains mixed/invalid UTF-8 bytes.
-# Use the authors' XLSX release instead so that Sinhala text is preserved.
-SOURCE_XLSX_URL = (
-    "https://raw.githubusercontent.com/LIRNEasia/"
-    "MisinformationCorpusSinhala/main/Corpus.xlsx"
+DEFAULT_SOURCE = (
+    "https://raw.githubusercontent.com/"
+    "LIRNEasia/MisinformationCorpusSinhala/main/Corpus.xlsx"
 )
 
 TARGET_REPO = "sinhala-nlp/SiMTEB-Misinformation"
@@ -28,78 +28,96 @@ LABEL_MAP = {
     "UNCERTAIN": 3,
 }
 
+ID_TO_LABEL = {
+    value: key
+    for key, value in LABEL_MAP.items()
+}
 
-def load_source(source: Union[str, Path]) -> pd.DataFrame:
-    """
-    Load the misinformation corpus safely.
+EXPECTED_RAW_ROWS = 3000
 
-    The original CSV contains mixed/invalid UTF-8 bytes, so the default
-    source is the XLSX version provided by the dataset authors.
+
+def load_source(source: str | Path) -> pd.DataFrame:
     """
+    Load the released Sinhala misinformation Excel workbook.
+
+    The CSV release is not used because its Sinhala text is corrupted.
+    """
+
     source_str = str(source)
-    source_lower = source_str.lower().split("?")[0]
 
-    if source_lower.endswith(".xlsx"):
-        return pd.read_excel(source_str, engine="openpyxl")
-
-    if source_lower.endswith(".csv"):
-        return pd.read_csv(source_str)
-
-    raise ValueError(
-        f"Unsupported input format: {source}\n"
-        "Expected an .xlsx or .csv file."
-    )
-
-
-def choose_column(columns, exact=(), contains=()):
-    """
-    Find a column using exact names first, then substring matching.
-    """
-    lowered = {
-        str(column).strip().lower(): column
-        for column in columns
-    }
-
-    for name in exact:
-        if name.lower() in lowered:
-            return lowered[name.lower()]
-
-    for column in columns:
-        column_lower = str(column).strip().lower()
-
-        if any(token in column_lower for token in contains):
-            return column
-
-    raise KeyError(
-        "Could not identify a required column from: "
-        f"{list(columns)}"
+    return pd.read_excel(
+        source_str,
+        engine="openpyxl",
     )
 
 
 def normalise_label(value: object) -> str:
     """
-    Convert source labels to the four canonical SiMTEB labels.
+    Convert the source `type` field into one of the four canonical labels.
+
+    Important:
+    Excel/pandas interprets cells containing FALSE as Boolean False,
+    so Boolean False must explicitly be mapped back to the label "FALSE".
     """
+
+    if isinstance(value, (bool, np.bool_)):
+        if value is False or not bool(value):
+            return "FALSE"
+
+        raise ValueError(
+            f"Unexpected Boolean True value in label column: {value!r}"
+        )
+
     if pd.isna(value):
         return ""
 
     label = str(value).strip().upper()
 
-    # Handle minor spelling/format variations.
-    label = label.replace("UN-CERTAIN", "UNCERTAIN")
-    label = label.replace("UN CERTAIN", "UNCERTAIN")
-    label = label.replace("PARTIALLY FALSE", "PARTIAL")
-    label = label.replace("PARTIALLY-FALSE", "PARTIAL")
-    label = label.replace("PARTIALLY_FALSE", "PARTIAL")
+    aliases = {
+        "CREDIBLE": "CREDIBLE",
+        "FALSE": "FALSE",
+        "PARTIAL": "PARTIAL",
+        "UNCERTAIN": "UNCERTAIN",
+        "UN-CERTAIN": "UNCERTAIN",
+        "UN CERTAIN": "UNCERTAIN",
+        "UN_CERTAIN": "UNCERTAIN",
+    }
 
-    return label
+    return aliases.get(label, label)
 
 
-def main():
+def contains_sinhala(text: str) -> bool:
+    """
+    Return True if the text contains at least one Sinhala Unicode character.
+    """
+
+    return any(
+        "\u0D80" <= char <= "\u0DFF"
+        for char in text
+    )
+
+
+def print_label_distribution(
+    title: str,
+    labels: list[str],
+) -> None:
+    counts = Counter(labels)
+
+    print()
+    print(title)
+
+    for label in LABEL_MAP:
+        print(
+            f"  {label:<10} "
+            f"{counts.get(label, 0):>6,}"
+        )
+
+
+def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
-            "Prepare the Sinhala misinformation corpus for SiMTEB "
-            "classification evaluation."
+            "Prepare the LIRNEasia Sinhala misinformation corpus "
+            "for SiMTEB classification."
         )
     )
 
@@ -108,7 +126,7 @@ def main():
         type=Path,
         default=None,
         help=(
-            "Optional local Corpus.xlsx or Corpus.csv file. "
+            "Optional local Corpus.xlsx file. "
             "If omitted, the official Corpus.xlsx is downloaded."
         ),
     )
@@ -123,222 +141,313 @@ def main():
         "--test-size",
         type=float,
         default=0.20,
-        help="Fraction of examples used for the test split.",
+        help="Fraction of the cleaned dataset used for testing.",
     )
 
     parser.add_argument(
         "--seed",
         type=int,
         default=42,
-        help="Random seed used for the stratified train/test split.",
+        help="Random seed for the stratified train/test split.",
     )
 
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Prepare and validate the dataset without uploading it.",
+        help="Prepare and validate without uploading to Hugging Face.",
     )
 
     args = parser.parse_args()
 
-    # ------------------------------------------------------------------
+    # ------------------------------------------------------------
     # Load source
-    # ------------------------------------------------------------------
+    # ------------------------------------------------------------
 
     source = (
         args.input
         if args.input is not None
-        else SOURCE_XLSX_URL
+        else DEFAULT_SOURCE
     )
 
     print(f"Loading: {source}")
 
     frame = load_source(source)
 
+    print()
     print(f"Raw rows: {len(frame):,}")
-    print("Columns:", list(frame.columns))
+    print(f"Columns: {list(frame.columns)}")
 
-    # ------------------------------------------------------------------
-    # Identify relevant columns
-    # ------------------------------------------------------------------
+    # ------------------------------------------------------------
+    # Validate source structure
+    # ------------------------------------------------------------
 
-    text_col = choose_column(
-        frame.columns,
-        exact=(
-            "content",
-            "text",
-            "article",
-            "body",
-        ),
-        contains=(
-            "content",
-            "article",
-            "text",
-            "body",
-        ),
+    required_columns = {
+        "type",
+        "content",
+    }
+
+    missing_columns = (
+        required_columns
+        - set(frame.columns)
     )
 
-    label_col = choose_column(
-        frame.columns,
-        exact=(
-            "classification",
-            "label",
-            "class",
-            "verdict",
-        ),
-        contains=(
-            "class",
-            "label",
-            "verdict",
-        ),
-    )
+    if missing_columns:
+        raise RuntimeError(
+            "Required columns are missing: "
+            f"{sorted(missing_columns)}\n"
+            f"Available columns: {list(frame.columns)}"
+        )
 
-    print(f"Text column:  {text_col}")
-    print(f"Label column: {label_col}")
+    if len(frame) != EXPECTED_RAW_ROWS:
+        print()
+        print(
+            "WARNING: expected "
+            f"{EXPECTED_RAW_ROWS:,} rows from the released workbook, "
+            f"but loaded {len(frame):,}."
+        )
 
-    # ------------------------------------------------------------------
-    # Parse examples
-    # ------------------------------------------------------------------
+    # ------------------------------------------------------------
+    # Parse source labels and texts
+    # ------------------------------------------------------------
 
-    rows = []
+    parsed_rows = []
 
-    skipped_empty = 0
-    skipped_unknown_label = 0
+    skipped_empty_text = 0
+    skipped_missing_label = 0
+    unexpected_labels = Counter()
 
-    raw_label_counter = Counter()
+    raw_labels = []
 
-    for _, row in frame.iterrows():
+    for _, source_row in frame.iterrows():
 
-        if pd.isna(row[text_col]):
-            text = ""
-        else:
-            text = str(row[text_col]).strip()
+        text_value = source_row["content"]
+        label_value = source_row["type"]
 
-        raw_label = normalise_label(row[label_col])
+        text = (
+            ""
+            if pd.isna(text_value)
+            else str(text_value).strip()
+        )
 
-        if raw_label:
-            raw_label_counter[raw_label] += 1
+        label_name = normalise_label(label_value)
+
+        if label_name:
+            raw_labels.append(label_name)
 
         if not text:
-            skipped_empty += 1
+            skipped_empty_text += 1
             continue
 
-        if raw_label not in LABEL_MAP:
-            skipped_unknown_label += 1
+        if not label_name:
+            skipped_missing_label += 1
             continue
 
-        rows.append(
+        if label_name not in LABEL_MAP:
+            unexpected_labels[label_name] += 1
+            continue
+
+        parsed_rows.append(
             {
                 "text": text,
-                "label": LABEL_MAP[raw_label],
+                "label_name": label_name,
+                "label": LABEL_MAP[label_name],
+            }
+        )
+
+    print_label_distribution(
+        "Raw label distribution:",
+        raw_labels,
+    )
+
+    if unexpected_labels:
+        raise RuntimeError(
+            "Unexpected labels found in source data: "
+            f"{dict(unexpected_labels)}"
+        )
+
+    print()
+    print(
+        f"Rows with usable text + label: "
+        f"{len(parsed_rows):,}"
+    )
+    print(
+        f"Skipped empty text: "
+        f"{skipped_empty_text:,}"
+    )
+    print(
+        f"Skipped missing labels: "
+        f"{skipped_missing_label:,}"
+    )
+
+    # ------------------------------------------------------------
+    # Inspect Sinhala content
+    # ------------------------------------------------------------
+
+    no_sinhala = sum(
+        not contains_sinhala(row["text"])
+        for row in parsed_rows
+    )
+
+    print()
+    print(
+        "Documents containing no Sinhala-script characters: "
+        f"{no_sinhala:,}"
+    )
+
+    # Do not automatically remove them here.
+    # They may contain legitimate material, URLs, names, etc.
+    # This diagnostic is only for auditing.
+
+    # ------------------------------------------------------------
+    # Group exact duplicate texts
+    # ------------------------------------------------------------
+
+    grouped = defaultdict(list)
+
+    for row in parsed_rows:
+        grouped[row["text"]].append(row)
+
+    duplicated_texts = {
+        text: rows
+        for text, rows in grouped.items()
+        if len(rows) > 1
+    }
+
+    duplicate_extra_occurrences = sum(
+        len(rows) - 1
+        for rows in duplicated_texts.values()
+    )
+
+    print()
+    print(
+        f"Unique texts appearing more than once: "
+        f"{len(duplicated_texts):,}"
+    )
+    print(
+        f"Extra duplicate occurrences: "
+        f"{duplicate_extra_occurrences:,}"
+    )
+
+    # ------------------------------------------------------------
+    # Separate clean duplicates from conflicting duplicates
+    # ------------------------------------------------------------
+
+    conflicting_texts = set()
+    same_label_duplicate_texts = set()
+
+    for text, rows in duplicated_texts.items():
+
+        labels = {
+            row["label"]
+            for row in rows
+        }
+
+        if len(labels) > 1:
+            conflicting_texts.add(text)
+        else:
+            same_label_duplicate_texts.add(text)
+
+    print(
+        f"Duplicate texts with identical labels: "
+        f"{len(same_label_duplicate_texts):,}"
+    )
+
+    print(
+        f"Duplicate texts with conflicting labels: "
+        f"{len(conflicting_texts):,}"
+    )
+
+    # For conflicting duplicates, remove every occurrence.
+    # We do not arbitrarily choose one annotation.
+    if conflicting_texts:
+        print()
+        print(
+            "Conflicting duplicate texts will be removed "
+            "from all splits."
+        )
+
+        for index, text in enumerate(
+            sorted(conflicting_texts),
+            start=1,
+        ):
+            labels = sorted(
+                {
+                    ID_TO_LABEL[row["label"]]
+                    for row in grouped[text]
+                }
+            )
+
+            print(
+                f"  Conflict {index}: "
+                f"labels={labels}, "
+                f"occurrences={len(grouped[text])}"
+            )
+
+    # ------------------------------------------------------------
+    # Construct clean unique dataset
+    # ------------------------------------------------------------
+
+    clean_rows = []
+
+    for text, rows in grouped.items():
+
+        # Drop all occurrences of conflicting duplicate texts.
+        if text in conflicting_texts:
+            continue
+
+        # For ordinary duplicates, retain exactly one copy.
+        representative = rows[0]
+
+        clean_rows.append(
+            {
+                "text": representative["text"],
+                "label": representative["label"],
             }
         )
 
     print()
-    print("Raw label distribution:")
-    for label, count in sorted(raw_label_counter.items()):
-        print(f"  {label}: {count:,}")
-
-    print()
-    print(f"Usable rows before deduplication: {len(rows):,}")
-    print(f"Skipped empty documents:          {skipped_empty:,}")
-    print(f"Skipped unknown labels:           {skipped_unknown_label:,}")
-
-    if not rows:
-        raise RuntimeError(
-            "No usable rows were parsed from the source corpus."
-        )
-
-    # ------------------------------------------------------------------
-    # Deduplicate
-    # ------------------------------------------------------------------
-    #
-    # Exact duplicate documents are removed.
-    #
-    # If exactly the same text has two different labels, preparation
-    # fails rather than silently choosing one.
-    # ------------------------------------------------------------------
-
-    by_text = {}
-
-    duplicate_count = 0
-
-    for row in rows:
-        text = row["text"]
-        label = row["label"]
-
-        existing_label = by_text.get(text)
-
-        if existing_label is not None:
-            duplicate_count += 1
-
-            if existing_label != label:
-                raise ValueError(
-                    "Conflicting labels found for an identical document."
-                )
-
-        by_text[text] = label
-
-    rows = [
-        {
-            "text": text,
-            "label": label,
-        }
-        for text, label in by_text.items()
-    ]
-
-    print(f"Exact duplicate occurrences removed: {duplicate_count:,}")
-    print(f"Unique usable documents:             {len(rows):,}")
-
-    # ------------------------------------------------------------------
-    # Check final label distribution
-    # ------------------------------------------------------------------
-
-    label_names = {
-        value: key
-        for key, value in LABEL_MAP.items()
-    }
-
-    overall_counts = Counter(
-        row["label"]
-        for row in rows
+    print(
+        f"Clean unique documents: "
+        f"{len(clean_rows):,}"
     )
 
-    print()
-    print("Final class distribution:")
+    # ------------------------------------------------------------
+    # Validate final class distribution
+    # ------------------------------------------------------------
 
-    for label_id in sorted(label_names):
-        label_name = label_names[label_id]
-        count = overall_counts.get(label_id, 0)
+    clean_label_names = [
+        ID_TO_LABEL[row["label"]]
+        for row in clean_rows
+    ]
 
-        print(
-            f"  {label_id} ({label_name}): "
-            f"{count:,}"
-        )
+    print_label_distribution(
+        "Clean class distribution:",
+        clean_label_names,
+    )
 
     missing_classes = [
-        label_name
-        for label_id, label_name in label_names.items()
-        if overall_counts.get(label_id, 0) == 0
+        label
+        for label in LABEL_MAP
+        if label not in set(clean_label_names)
     ]
 
     if missing_classes:
         raise RuntimeError(
-            "One or more expected classes are missing: "
+            "One or more expected classes disappeared after cleaning: "
             f"{missing_classes}"
         )
 
-    # ------------------------------------------------------------------
-    # Stratified train/test split
-    # ------------------------------------------------------------------
+    # ------------------------------------------------------------
+    # Create deterministic stratified train/test split
+    # ------------------------------------------------------------
 
     labels = [
         row["label"]
-        for row in rows
+        for row in clean_rows
     ]
 
     train_rows, test_rows = train_test_split(
-        rows,
+        clean_rows,
         test_size=args.test_size,
         random_state=args.seed,
         stratify=labels,
@@ -351,70 +460,97 @@ def main():
         }
     )
 
-    # ------------------------------------------------------------------
+    # ------------------------------------------------------------
     # Validate prepared splits
-    # ------------------------------------------------------------------
+    # ------------------------------------------------------------
 
     print()
-    print("Prepared SiMTEB dataset:")
+    print("Prepared SiMTEB splits:")
 
     for split_name, split in dataset.items():
 
         counts = Counter(split["label"])
 
         readable_counts = {
-            label_names[label_id]: count
+            ID_TO_LABEL[label_id]: count
             for label_id, count in sorted(counts.items())
         }
 
         print(
-            f"  {split_name}: "
-            f"{len(split):,} examples | "
+            f"  {split_name:<5} "
+            f"{len(split):>6,} examples | "
             f"{readable_counts}"
         )
 
-    # There should be no exact document overlap after splitting.
-    train_texts = set(dataset["train"]["text"])
-    test_texts = set(dataset["test"]["text"])
+    # ------------------------------------------------------------
+    # Check for exact leakage
+    # ------------------------------------------------------------
 
-    overlap = train_texts & test_texts
+    train_texts = set(
+        dataset["train"]["text"]
+    )
+
+    test_texts = set(
+        dataset["test"]["text"]
+    )
+
+    overlap = (
+        train_texts
+        & test_texts
+    )
 
     print()
     print(
-        "Exact train/test text overlap:",
-        len(overlap),
+        "Exact train/test text overlap: "
+        f"{len(overlap):,}"
     )
 
     if overlap:
         raise RuntimeError(
-            f"Found {len(overlap)} exact documents appearing in "
-            "both train and test."
+            "Exact document leakage detected between "
+            "train and test."
         )
+
+    # ------------------------------------------------------------
+    # Display one example
+    # ------------------------------------------------------------
 
     print()
     print("Example:")
-    print(ascii(dataset["train"][0]))
+    print(dataset["train"][0])
 
-    # ------------------------------------------------------------------
+    # ------------------------------------------------------------
     # Dry run
-    # ------------------------------------------------------------------
+    # ------------------------------------------------------------
 
     if args.dry_run:
         print()
-        print("Dry run complete. Dataset was NOT uploaded.")
+        print(
+            "Dry run complete. "
+            "Dataset was NOT uploaded."
+        )
         return
 
-    # ------------------------------------------------------------------
+    # ------------------------------------------------------------
     # Upload
-    # ------------------------------------------------------------------
+    # ------------------------------------------------------------
 
     print()
-    print(f"Uploading to: {args.repo_id}")
+    print(
+        f"Uploading to: {args.repo_id}"
+    )
 
-    push_dataset_dict(
+    revision = push_dataset_dict(
         dataset,
         args.repo_id,
     )
+
+    print()
+    print("Preparation complete.")
+    print(
+        "Pin this revision in the SiMTEB task metadata:"
+    )
+    print(revision)
 
 
 if __name__ == "__main__":
