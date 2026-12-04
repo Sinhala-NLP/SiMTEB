@@ -17,7 +17,6 @@ module add cuda/12.0
 
 source activate /storage/hpc/37/ranasint/conda_envs/llm_exp
 
-cd /mnt/nfs/homes/ranasint/projects/SiMTEB
 
 export PYTHONPATH="$PWD/src:${PYTHONPATH:-}"
 
