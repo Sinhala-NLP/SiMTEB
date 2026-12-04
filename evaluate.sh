@@ -144,10 +144,3 @@ for model in "${MODELS[@]}"; do
     echo
 
 done
-
-
-echo
-echo "============================================================"
-echo "ALL THREE SiMTEB MODEL EVALUATIONS COMPLETED"
-echo "============================================================"
-echo
