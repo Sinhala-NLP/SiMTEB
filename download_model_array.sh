@@ -7,9 +7,8 @@
 #SBATCH --mem=16G
 #SBATCH --output=logs/download_%A_%a.out
 #SBATCH --error=logs/download_%A_%a.err
-#SBATCH --mail-type=FAIL
 
-set -euo pipefail
+
 
 source /etc/profile
 module add anaconda3/2023.09
