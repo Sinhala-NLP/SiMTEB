@@ -3,7 +3,7 @@
 #SBATCH --partition=serial
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=8
+#SBATCH --cpus-per-task=1
 #SBATCH --mem=16G
 #SBATCH --output=logs/download_%A_%a.out
 #SBATCH --error=logs/download_%A_%a.err
