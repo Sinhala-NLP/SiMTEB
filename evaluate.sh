@@ -10,7 +10,6 @@
 #SBATCH --output=logs/simteb_%j.out
 #SBATCH --error=logs/simteb_%j.err
 
-set -euo pipefail
 
 source /etc/profile
 module add anaconda3/2023.09
