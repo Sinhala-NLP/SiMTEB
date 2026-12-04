@@ -102,9 +102,8 @@ mkdir -p results
 # ============================================================
 
 MODELS=(
-    "microsoft/harrier-oss-v1-27b"
-    "tencent/KaLM-Embedding-Gemma3-12B-2511"
-    "nvidia/llama-embed-nemotron-8b"
+    "codefuse-ai/F2LLM-v2-14B"
+    "Qwen/Qwen3-Embedding-4B"
 )
 
 
