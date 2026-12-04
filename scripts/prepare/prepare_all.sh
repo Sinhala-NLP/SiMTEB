@@ -17,20 +17,15 @@ set -euo pipefail
 # Optional environment variables:
 #
 #   MISINFO_XLSX=/path/to/Corpus.xlsx
-#
 #   QE_HTER_SOURCE_DIR=/path/to/mlqe-pe
-#
 #   SALANGABHAVA_MIN_SINHALA_RATIO=1.00
 #
-# If MISINFO_XLSX is not set, prepare_misinformation.py will use
-# its own DEFAULT_SOURCE.
+# If MISINFO_XLSX is not set, prepare_misinformation.py will
+# use its own remote DEFAULT_SOURCE.
 # ============================================================
 
 
-PROJECT_ROOT="$(
-    cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd
-)"
-
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${PROJECT_ROOT}"
 
 
@@ -41,19 +36,15 @@ cd "${PROJECT_ROOT}"
 DRY_RUN=""
 
 if [[ "${1:-}" == "--dry-run" ]]; then
-
     DRY_RUN="--dry-run"
 
 elif [[ -n "${1:-}" ]]; then
-
     echo "Unknown argument: $1"
     echo
     echo "Usage:"
     echo "  bash scripts/prepare/prepare_all.sh --dry-run"
     echo "  bash scripts/prepare/prepare_all.sh"
-
     exit 1
-
 fi
 
 
@@ -61,27 +52,14 @@ fi
 # Optional local inputs / configuration
 # ============================================================
 
-# Leave empty by default.
-#
-# If empty:
-#   prepare_misinformation.py uses its DEFAULT_SOURCE.
-#
-# If supplied:
-#   MISINFO_XLSX=/path/to/Corpus.xlsx
-#
+# Empty means prepare_misinformation.py uses its remote DEFAULT_SOURCE.
 MISINFO_XLSX="${MISINFO_XLSX:-}"
 
-
 # MLQE-PE source directory for HTER preparation.
-QE_HTER_SOURCE_DIR="${
-    QE_HTER_SOURCE_DIR:-data/raw/mlqe-pe
-}"
-
+QE_HTER_SOURCE_DIR="${QE_HTER_SOURCE_DIR:-data/raw/mlqe-pe}"
 
 # Keep only native Sinhala-script SalAngaBhava examples by default.
-SALANGABHAVA_MIN_SINHALA_RATIO="${
-    SALANGABHAVA_MIN_SINHALA_RATIO:-1.00
-}"
+SALANGABHAVA_MIN_SINHALA_RATIO="${SALANGABHAVA_MIN_SINHALA_RATIO:-1.00}"
 
 
 # ============================================================
@@ -94,25 +72,15 @@ export PYTHONPATH="${PROJECT_ROOT}/src:${PYTHONPATH:-}"
 # ------------------------------------------------------------
 # Hugging Face authentication
 # ------------------------------------------------------------
-#
-# If a token exists in the normal location, expose it explicitly.
-# This avoids HF_HOME/token-path mismatches on HPC systems.
-#
 
 if [[ -z "${HF_TOKEN:-}" ]]; then
 
     if [[ -f "${HOME}/.cache/huggingface/token" ]]; then
-
-        export HF_TOKEN="$(
-            cat "${HOME}/.cache/huggingface/token"
-        )"
-
+        export HF_TOKEN="$(cat "${HOME}/.cache/huggingface/token")"
     fi
 
 fi
 
-
-# Make sure implicit token use is not disabled.
 unset HF_HUB_DISABLE_IMPLICIT_TOKEN || true
 
 
@@ -141,7 +109,6 @@ run_prepare() {
     echo
 
     echo "Command:"
-
     printf ' %q' "$@"
 
     if [[ -n "${DRY_RUN}" ]]; then
@@ -152,13 +119,9 @@ run_prepare() {
     echo
 
     if [[ -n "${DRY_RUN}" ]]; then
-
         "$@" "${DRY_RUN}" 2>&1 | tee "${logfile}"
-
     else
-
         "$@" 2>&1 | tee "${logfile}"
-
     fi
 
     echo
@@ -191,15 +154,11 @@ echo "  ${PROJECT_ROOT}"
 echo
 
 if [[ -n "${MISINFO_XLSX}" ]]; then
-
     echo "Misinformation source:"
     echo "  ${MISINFO_XLSX}"
-
 else
-
     echo "Misinformation source:"
-    echo "  prepare_misinformation.py DEFAULT_SOURCE"
-
+    echo "  prepare_misinformation.py remote DEFAULT_SOURCE"
 fi
 
 echo
@@ -218,10 +177,10 @@ echo
 # ============================================================
 
 # SOLD:
-# Already prepared/pinned.
+# Already prepared and pinned.
 #
 # SinhalaNewsClassification:
-# Uses source task directly.
+# Uses source/MTEB task directly.
 #
 # SIB200Classification:
 # Uses MTEB task directly.
@@ -232,7 +191,7 @@ if [[ -n "${MISINFO_XLSX}" ]]; then
     run_prepare \
         "misinformation" \
         python scripts/prepare/prepare_misinformation.py \
-            --input "${MISINFO_XLSX}"
+        --input "${MISINFO_XLSX}"
 
 else
 
@@ -248,8 +207,7 @@ fi
 # ============================================================
 
 # SIB200ClusteringS2S:
-# Uses MTEB task directly.
-
+# Uses MTEB directly.
 
 run_prepare \
     "nsina_clustering" \
@@ -261,8 +219,7 @@ run_prepare \
 # ============================================================
 
 # SinhalaHeadlinePrediction:
-# Already prepared/pinned.
-
+# Already prepared and pinned.
 
 run_prepare \
     "contextual_sentiment" \
@@ -281,7 +238,7 @@ run_prepare \
 run_prepare \
     "qe_hter" \
     python scripts/prepare/prepare_qe_hter.py \
-        --source-dir "${QE_HTER_SOURCE_DIR}"
+    --source-dir "${QE_HTER_SOURCE_DIR}"
 
 
 # ============================================================
@@ -295,41 +252,29 @@ run_prepare \
 
 # ============================================================
 # 6. Bitext Mining
-#
-# Each of these preparation scripts produces BOTH directions.
 # ============================================================
 
-
-# ------------------------------------------------------------
-# FLORES
-#
+# FLORES:
 # English -> Sinhala
 # Sinhala -> English
-# ------------------------------------------------------------
 
 run_prepare \
     "flores_bitext" \
     python scripts/prepare/prepare_flores_bitext.py
 
 
-# ------------------------------------------------------------
-# TamSiPara
-#
+# TamSiPara:
 # Sinhala -> Tamil
 # Tamil -> Sinhala
-# ------------------------------------------------------------
 
 run_prepare \
     "tamsipara" \
     python scripts/prepare/prepare_tamsipara.py
 
 
-# ------------------------------------------------------------
-# Pali-Sinhala
-#
+# Pali-Sinhala:
 # Pali -> Sinhala
 # Sinhala -> Pali
-# ------------------------------------------------------------
 
 run_prepare \
     "pali_sinhala" \
@@ -337,7 +282,7 @@ run_prepare \
 
 
 # ============================================================
-# 7. Retrieval
+# 7. Retrieval / Reranking
 # ============================================================
 
 run_prepare \
@@ -350,26 +295,14 @@ run_prepare \
     python scripts/prepare/prepare_xlsum_retrieval.py
 
 
-# ------------------------------------------------------------
-# M2DS
-#
-# Produces:
-#   Retrieval
-#   Reranking
-# ------------------------------------------------------------
+# M2DS produces retrieval + reranking resources.
 
 run_prepare \
     "m2ds" \
     python scripts/prepare/prepare_m2ds.py
 
 
-# ------------------------------------------------------------
-# SiTSE
-#
-# Produces:
-#   Retrieval
-#   Reranking
-# ------------------------------------------------------------
+# SiTSE produces retrieval + reranking resources.
 
 run_prepare \
     "sitse" \
@@ -383,8 +316,7 @@ run_prepare \
 run_prepare \
     "salangabhava" \
     python scripts/prepare/prepare_salangabhava.py \
-        --min-sinhala-ratio \
-        "${SALANGABHAVA_MIN_SINHALA_RATIO}"
+    --min-sinhala-ratio "${SALANGABHAVA_MIN_SINHALA_RATIO}"
 
 
 run_prepare \
@@ -400,13 +332,9 @@ echo
 echo "============================================================"
 
 if [[ -n "${DRY_RUN}" ]]; then
-
     echo "ALL SiMTEB DATASET DRY RUNS COMPLETED SUCCESSFULLY"
-
 else
-
     echo "ALL SiMTEB DATASETS UPLOADED SUCCESSFULLY"
-
 fi
 
 echo "============================================================"
