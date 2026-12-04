@@ -5,10 +5,12 @@ from collections.abc import Callable
 import mteb
 
 from simteb.tasks.bitext_mining import (
-    EnSiTaSinhalaEnglishBitextMining,
-    EnSiTaSinhalaTamilBitextMining,
+    FLORESEnglishSinhalaBitextMining,
+    FLORESSinhalaEnglishBitextMining,
     PaliSinhalaBitextMining,
-    TamSiParaBitextMining,
+    SinhalaPaliBitextMining,
+    TamSiParaSinhalaTamilBitextMining,
+    TamSiParaTamilSinhalaBitextMining,
 )
 from simteb.tasks.classification import (
     SOLDClassification,
@@ -23,7 +25,10 @@ from simteb.tasks.pair_classification import (
     SinhalaContextualSentiment,
     SinhalaHeadlinePrediction,
 )
-from simteb.tasks.pair_regression import SinhalaEnglishQEDA, SinhalaEnglishQEHTER
+from simteb.tasks.pair_regression import (
+    SinhalaEnglishQEDA,
+    SinhalaEnglishQEHTER,
+)
 from simteb.tasks.reranking import (
     M2DSSinhalaReranking,
     SiTSEReranking,
@@ -46,161 +51,367 @@ def _builtin_task(name: str, **kwargs):
     return mteb.get_task(name, **kwargs)
 
 
+# ============================================================
+# Native MTEB tasks used by SiMTEB
+# ============================================================
+
+
 def _sinhala_news_classification():
     return _builtin_task("SinhalaNewsClassification")
 
 
 def _sib200_classification():
-    # Current MTEB exposes SIB200 language subsets. Restrict the task to Sinhala.
+    """Load only the Sinhala subset of SIB200 Classification."""
+
     try:
-        return _builtin_task("SIB200Classification", hf_subsets=["sin_Sinh"])
+        return _builtin_task(
+            "SIB200Classification",
+            hf_subsets=["sin_Sinh"],
+        )
+
     except Exception:
         task = _builtin_task("SIB200Classification")
-        subsets = list(getattr(task, "hf_subsets", []) or [])
+
+        subsets = list(
+            getattr(task, "hf_subsets", []) or []
+        )
+
         if "sin_Sinh" not in subsets:
             raise RuntimeError(
-                "Current MTEB does not expose the expected SIB200 Sinhala subset "
-                "'sin_Sinh'. Available subsets: " + repr(subsets)
+                "Current MTEB does not expose the expected "
+                "SIB200 Sinhala subset 'sin_Sinh'. "
+                f"Available subsets: {subsets!r}"
             )
+
         task.hf_subsets = ["sin_Sinh"]
+
         return task
 
 
 def _sib200_clustering():
+    """Load only the Sinhala subset of SIB200 Clustering."""
+
     try:
-        return _builtin_task("SIB200ClusteringS2S", hf_subsets=["sin_Sinh"])
+        return _builtin_task(
+            "SIB200ClusteringS2S",
+            hf_subsets=["sin_Sinh"],
+        )
+
     except Exception:
         task = _builtin_task("SIB200ClusteringS2S")
-        subsets = list(getattr(task, "hf_subsets", []) or [])
+
+        subsets = list(
+            getattr(task, "hf_subsets", []) or []
+        )
+
         if "sin_Sinh" not in subsets:
             raise RuntimeError(
-                "Current MTEB does not expose the expected SIB200 Sinhala subset "
-                "'sin_Sinh'. Available subsets: " + repr(subsets)
+                "Current MTEB does not expose the expected "
+                "SIB200 Sinhala subset 'sin_Sinh'. "
+                f"Available subsets: {subsets!r}"
             )
+
         task.hf_subsets = ["sin_Sinh"]
+
         return task
 
 
-def _flores_sinhala_english():
-    return _builtin_task(
-        "FloresBitextMining",
-        hf_subsets=["eng_Latn-sin_Sinh"],
-    )
-
+# ============================================================
+# Task registry
+# ============================================================
 
 TASK_REGISTRY: dict[str, TaskFactory] = {
+
+    # --------------------------------------------------------
     # Classification
-    "SOLDClassification": SOLDClassification,
-    "SinhalaNewsClassification": _sinhala_news_classification,
-    "SinhalaMisinformationClassification": SinhalaMisinformationClassification,
-    "SIB200Classification": _sib200_classification,
+    # --------------------------------------------------------
+
+    "SOLDClassification":
+        SOLDClassification,
+
+    "SinhalaNewsClassification":
+        _sinhala_news_classification,
+
+    "SinhalaMisinformationClassification":
+        SinhalaMisinformationClassification,
+
+    "SIB200Classification":
+        _sib200_classification,
+
+
+    # --------------------------------------------------------
     # Clustering
-    "NSinaCategoryClustering": NSinaCategoryClustering,
-    "SIB200ClusteringS2S": _sib200_clustering,
-    # Pair classification
-    "SinhalaHeadlinePrediction": SinhalaHeadlinePrediction,
-    "SinhalaContextualSentiment": SinhalaContextualSentiment,
-    # Regression (both SiMTEB tasks are pair-regression probes)
-    "SinhalaEnglishQEDA": SinhalaEnglishQEDA,
-    "SinhalaEnglishQEHTER": SinhalaEnglishQEHTER,
+    # --------------------------------------------------------
+
+    "NSinaCategoryClustering":
+        NSinaCategoryClustering,
+
+    "SIB200ClusteringS2S":
+        _sib200_clustering,
+
+
+    # --------------------------------------------------------
+    # Pair Classification
+    # --------------------------------------------------------
+
+    "SinhalaHeadlinePrediction":
+        SinhalaHeadlinePrediction,
+
+    "SinhalaContextualSentiment":
+        SinhalaContextualSentiment,
+
+
+    # --------------------------------------------------------
+    # Regression
+    #
+    # Both tasks use Sinhala source + English MT embedding
+    # pairs with a regression probe.
+    # --------------------------------------------------------
+
+    "SinhalaEnglishQEDA":
+        SinhalaEnglishQEDA,
+
+    "SinhalaEnglishQEHTER":
+        SinhalaEnglishQEHTER,
+
+
+    # --------------------------------------------------------
     # STS
-    "MUSTSSinhalaSTS": MUSTSSinhalaSTS,
-    # Bitext mining
-    "FloresSinhalaEnglishBitextMining": _flores_sinhala_english,
-    "PaliSinhalaBitextMining": PaliSinhalaBitextMining,
-    "TamSiParaBitextMining": TamSiParaBitextMining,
-    "EnSiTaSinhalaEnglishBitextMining": EnSiTaSinhalaEnglishBitextMining,
-    "EnSiTaSinhalaTamilBitextMining": EnSiTaSinhalaTamilBitextMining,
+    # --------------------------------------------------------
+
+    "MUSTSSinhalaSTS":
+        MUSTSSinhalaSTS,
+
+
+    # --------------------------------------------------------
+    # Bitext Mining
+    #
+    # Three underlying resources, evaluated in both
+    # translation/retrieval directions.
+    # --------------------------------------------------------
+
+    # FLORES
+    "FLORESEnglishSinhalaBitextMining":
+        FLORESEnglishSinhalaBitextMining,
+
+    "FLORESSinhalaEnglishBitextMining":
+        FLORESSinhalaEnglishBitextMining,
+
+    # TamSiPara
+    "TamSiParaSinhalaTamilBitextMining":
+        TamSiParaSinhalaTamilBitextMining,
+
+    "TamSiParaTamilSinhalaBitextMining":
+        TamSiParaTamilSinhalaBitextMining,
+
+    # Pali-Sinhala
+    "PaliSinhalaBitextMining":
+        PaliSinhalaBitextMining,
+
+    "SinhalaPaliBitextMining":
+        SinhalaPaliBitextMining,
+
+
+    # --------------------------------------------------------
     # Retrieval
-    "NSinaHeadlineRetrieval": NSinaHeadlineRetrieval,
-    "XLSumSinhalaRetrieval": XLSumSinhalaRetrieval,
-    "M2DSSinhalaRetrieval": M2DSSinhalaRetrieval,
-    "SiTSERetrieval": SiTSERetrieval,
+    # --------------------------------------------------------
+
+    "NSinaHeadlineRetrieval":
+        NSinaHeadlineRetrieval,
+
+    "XLSumSinhalaRetrieval":
+        XLSumSinhalaRetrieval,
+
+    "M2DSSinhalaRetrieval":
+        M2DSSinhalaRetrieval,
+
+    "SiTSERetrieval":
+        SiTSERetrieval,
+
+
+    # --------------------------------------------------------
     # Reranking
-    "M2DSSinhalaReranking": M2DSSinhalaReranking,
-    "XLSumSinhalaReranking": XLSumSinhalaReranking,
-    "SiTSEReranking": SiTSEReranking,
-    # Multilabel classification
-    "SalAngaBhavaAspectClassification": SalAngaBhavaAspectClassification,
-    "SinhalaEntityTypeClassification": SinhalaEntityTypeClassification,
+    # --------------------------------------------------------
+
+    "M2DSSinhalaReranking":
+        M2DSSinhalaReranking,
+
+    "XLSumSinhalaReranking":
+        XLSumSinhalaReranking,
+
+    "SiTSEReranking":
+        SiTSEReranking,
+
+
+    # --------------------------------------------------------
+    # Multilabel Classification
+    # --------------------------------------------------------
+
+    "SalAngaBhavaAspectClassification":
+        SalAngaBhavaAspectClassification,
+
+    "SinhalaEntityTypeClassification":
+        SinhalaEntityTypeClassification,
 }
 
 
+# ============================================================
+# Category registry
+# ============================================================
+
 CATEGORY_REGISTRY: dict[str, list[str]] = {
+
     "Classification": [
         "SOLDClassification",
         "SinhalaNewsClassification",
         "SinhalaMisinformationClassification",
         "SIB200Classification",
     ],
+
     "Clustering": [
         "NSinaCategoryClustering",
         "SIB200ClusteringS2S",
     ],
+
     "PairClassification": [
         "SinhalaHeadlinePrediction",
         "SinhalaContextualSentiment",
     ],
+
     "Regression": [
         "SinhalaEnglishQEDA",
         "SinhalaEnglishQEHTER",
     ],
-    "STS": ["MUSTSSinhalaSTS"],
-    "BitextMining": [
-        "FloresSinhalaEnglishBitextMining",
-        "PaliSinhalaBitextMining",
-        "TamSiParaBitextMining",
-        "EnSiTaSinhalaEnglishBitextMining",
-        "EnSiTaSinhalaTamilBitextMining",
+
+    "STS": [
+        "MUSTSSinhalaSTS",
     ],
+
+    "BitextMining": [
+        "FLORESEnglishSinhalaBitextMining",
+        "FLORESSinhalaEnglishBitextMining",
+        "TamSiParaSinhalaTamilBitextMining",
+        "TamSiParaTamilSinhalaBitextMining",
+        "PaliSinhalaBitextMining",
+        "SinhalaPaliBitextMining",
+    ],
+
     "Retrieval": [
         "NSinaHeadlineRetrieval",
         "XLSumSinhalaRetrieval",
         "M2DSSinhalaRetrieval",
         "SiTSERetrieval",
     ],
+
     "Reranking": [
         "M2DSSinhalaReranking",
         "XLSumSinhalaReranking",
         "SiTSEReranking",
     ],
+
     "MultilabelClassification": [
         "SalAngaBhavaAspectClassification",
         "SinhalaEntityTypeClassification",
     ],
 }
 
-# Backwards-compatible alias for early SiMTEB scripts that used PairRegression.
+
+# ============================================================
+# Backwards-compatible aliases
+# ============================================================
+
 CATEGORY_ALIASES = {
     "PairRegression": "Regression",
 }
 
 
+# ============================================================
+# Public registry API
+# ============================================================
+
+
 def get_task(name: str):
+    """Instantiate a single SiMTEB task by name."""
+
     if name not in TASK_REGISTRY:
         raise KeyError(
-            f"Unknown task {name!r}. Available tasks: {sorted(TASK_REGISTRY)}"
+            f"Unknown task {name!r}. "
+            f"Available tasks: {sorted(TASK_REGISTRY)}"
         )
+
     return TASK_REGISTRY[name]()
 
 
 def get_tasks(names=None, categories=None):
+    """Instantiate SiMTEB tasks.
+
+    Parameters
+    ----------
+    names:
+        Optional iterable of explicit task names.
+
+    categories:
+        Optional iterable of SiMTEB task categories.
+
+    If neither is supplied, all registered SiMTEB tasks are returned.
+    """
+
     if names is not None and categories is not None:
-        raise ValueError("Specify names or categories, not both.")
+        raise ValueError(
+            "Specify names or categories, not both."
+        )
+
+    # --------------------------------------------------------
+    # Explicit task selection
+    # --------------------------------------------------------
 
     if names is not None:
-        return [get_task(name) for name in names]
+        return [
+            get_task(name)
+            for name in names
+        ]
+
+    # --------------------------------------------------------
+    # Category selection
+    # --------------------------------------------------------
 
     if categories is not None:
+
         selected: list[str] = []
+
         for category in categories:
-            category = CATEGORY_ALIASES.get(category, category)
+
+            category = CATEGORY_ALIASES.get(
+                category,
+                category,
+            )
+
             if category not in CATEGORY_REGISTRY:
                 raise KeyError(
                     f"Unknown category {category!r}. "
-                    f"Available categories: {sorted(CATEGORY_REGISTRY)}"
+                    "Available categories: "
+                    f"{sorted(CATEGORY_REGISTRY)}"
                 )
-            selected.extend(CATEGORY_REGISTRY[category])
-        return [get_task(name) for name in dict.fromkeys(selected)]
 
-    return [factory() for factory in TASK_REGISTRY.values()]
+            selected.extend(
+                CATEGORY_REGISTRY[category]
+            )
+
+        # Preserve order while removing duplicates.
+        selected = list(
+            dict.fromkeys(selected)
+        )
+
+        return [
+            get_task(name)
+            for name in selected
+        ]
+
+    # --------------------------------------------------------
+    # Entire benchmark
+    # --------------------------------------------------------
+
+    return [
+        factory()
+        for factory in TASK_REGISTRY.values()
+    ]
