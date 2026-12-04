@@ -52,25 +52,29 @@ def _builtin_task(name: str, **kwargs):
 
 
 # ============================================================
-# Native MTEB tasks used by SiMTEB
+# Maintained MTEB tasks
 # ============================================================
 
 
 def _sinhala_news_classification():
-    return _builtin_task("SinhalaNewsClassification")
+    return _builtin_task(
+        "SinhalaNewsClassification.v2"
+    )
 
 
 def _sib200_classification():
-    """Load only the Sinhala subset of SIB200 Classification."""
+    """Load only the Sinhala subset of SIB200 Classification v2."""
 
     try:
         return _builtin_task(
-            "SIB200Classification",
+            "SIB200Classification.v2",
             hf_subsets=["sin_Sinh"],
         )
 
     except Exception:
-        task = _builtin_task("SIB200Classification")
+        task = _builtin_task(
+            "SIB200Classification.v2"
+        )
 
         subsets = list(
             getattr(task, "hf_subsets", []) or []
@@ -98,7 +102,9 @@ def _sib200_clustering():
         )
 
     except Exception:
-        task = _builtin_task("SIB200ClusteringS2S")
+        task = _builtin_task(
+            "SIB200ClusteringS2S"
+        )
 
         subsets = list(
             getattr(task, "hf_subsets", []) or []
@@ -122,10 +128,7 @@ def _sib200_clustering():
 
 TASK_REGISTRY: dict[str, TaskFactory] = {
 
-    # --------------------------------------------------------
     # Classification
-    # --------------------------------------------------------
-
     "SOLDClassification":
         SOLDClassification,
 
@@ -139,10 +142,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         _sib200_classification,
 
 
-    # --------------------------------------------------------
     # Clustering
-    # --------------------------------------------------------
-
     "NSinaCategoryClustering":
         NSinaCategoryClustering,
 
@@ -150,10 +150,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         _sib200_clustering,
 
 
-    # --------------------------------------------------------
     # Pair Classification
-    # --------------------------------------------------------
-
     "SinhalaHeadlinePrediction":
         SinhalaHeadlinePrediction,
 
@@ -161,13 +158,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SinhalaContextualSentiment,
 
 
-    # --------------------------------------------------------
     # Regression
-    #
-    # Both tasks use Sinhala source + English MT embedding
-    # pairs with a regression probe.
-    # --------------------------------------------------------
-
     "SinhalaEnglishQEDA":
         SinhalaEnglishQEDA,
 
@@ -175,20 +166,12 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SinhalaEnglishQEHTER,
 
 
-    # --------------------------------------------------------
     # STS
-    # --------------------------------------------------------
-
     "MUSTSSinhalaSTS":
         MUSTSSinhalaSTS,
 
 
-    # --------------------------------------------------------
     # Bitext Mining
-    #
-    # Three underlying resources, evaluated in both
-    # translation/retrieval directions.
-    # --------------------------------------------------------
 
     # FLORES
     "FLORESEnglishSinhalaBitextMining":
@@ -212,10 +195,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SinhalaPaliBitextMining,
 
 
-    # --------------------------------------------------------
     # Retrieval
-    # --------------------------------------------------------
-
     "NSinaHeadlineRetrieval":
         NSinaHeadlineRetrieval,
 
@@ -229,10 +209,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SiTSERetrieval,
 
 
-    # --------------------------------------------------------
     # Reranking
-    # --------------------------------------------------------
-
     "M2DSSinhalaReranking":
         M2DSSinhalaReranking,
 
@@ -243,10 +220,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SiTSEReranking,
 
 
-    # --------------------------------------------------------
     # Multilabel Classification
-    # --------------------------------------------------------
-
     "SalAngaBhavaAspectClassification":
         SalAngaBhavaAspectClassification,
 
@@ -316,22 +290,13 @@ CATEGORY_REGISTRY: dict[str, list[str]] = {
 }
 
 
-# ============================================================
-# Backwards-compatible aliases
-# ============================================================
-
 CATEGORY_ALIASES = {
     "PairRegression": "Regression",
 }
 
 
-# ============================================================
-# Public registry API
-# ============================================================
-
-
 def get_task(name: str):
-    """Instantiate a single SiMTEB task by name."""
+    """Instantiate a single SiMTEB task."""
 
     if name not in TASK_REGISTRY:
         raise KeyError(
@@ -343,37 +308,18 @@ def get_task(name: str):
 
 
 def get_tasks(names=None, categories=None):
-    """Instantiate SiMTEB tasks.
-
-    Parameters
-    ----------
-    names:
-        Optional iterable of explicit task names.
-
-    categories:
-        Optional iterable of SiMTEB task categories.
-
-    If neither is supplied, all registered SiMTEB tasks are returned.
-    """
+    """Instantiate SiMTEB tasks."""
 
     if names is not None and categories is not None:
         raise ValueError(
             "Specify names or categories, not both."
         )
 
-    # --------------------------------------------------------
-    # Explicit task selection
-    # --------------------------------------------------------
-
     if names is not None:
         return [
             get_task(name)
             for name in names
         ]
-
-    # --------------------------------------------------------
-    # Category selection
-    # --------------------------------------------------------
 
     if categories is not None:
 
@@ -389,7 +335,7 @@ def get_tasks(names=None, categories=None):
             if category not in CATEGORY_REGISTRY:
                 raise KeyError(
                     f"Unknown category {category!r}. "
-                    "Available categories: "
+                    f"Available categories: "
                     f"{sorted(CATEGORY_REGISTRY)}"
                 )
 
@@ -397,7 +343,6 @@ def get_tasks(names=None, categories=None):
                 CATEGORY_REGISTRY[category]
             )
 
-        # Preserve order while removing duplicates.
         selected = list(
             dict.fromkeys(selected)
         )
@@ -406,10 +351,6 @@ def get_tasks(names=None, categories=None):
             get_task(name)
             for name in selected
         ]
-
-    # --------------------------------------------------------
-    # Entire benchmark
-    # --------------------------------------------------------
 
     return [
         factory()

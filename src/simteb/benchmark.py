@@ -2,6 +2,7 @@ from simteb.registry import get_tasks
 
 
 SIMTEB_TASKS = [
+
     # Classification
     "SOLDClassification",
     "SinhalaNewsClassification",
@@ -49,5 +50,7 @@ SIMTEB_TASKS = [
 
 
 def get_benchmark_tasks():
-    """Return all tasks in the SiMTEB benchmark."""
-    return get_tasks(names=SIMTEB_TASKS)
+    """Return all 26 SiMTEB tasks."""
+    return get_tasks(
+        names=SIMTEB_TASKS
+    )
