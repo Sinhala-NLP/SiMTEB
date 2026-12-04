@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import argparse
 import io
+import unicodedata
 import urllib.request
 from collections import Counter
 
 import pandas as pd
-from datasets import Dataset, DatasetDict
+from datasets import Dataset
 
-from simteb.prepare_utils import push_dataset_dict
+from simteb.prepare_utils import push_bidirectional_bitext_dataset
 
 
 SOURCE_URL = (
@@ -21,494 +22,230 @@ SOURCE_URL = (
 
 TARGET_REPO = "sinhala-nlp/SiMTEB-TamSiPara"
 
+FORWARD_CONFIG = "sin_Sinh-tam_Taml"
+REVERSE_CONFIG = "tam_Taml-sin_Sinh"
+
 DEFAULT_TEST_SIZE = 1000
 DEFAULT_SEED = 42
 
 
-def download_tsv(url: str) -> bytes:
+def normalise_text(value: object) -> str:
+    if value is None or pd.isna(value):
+        return ""
+
+    text = unicodedata.normalize("NFC", str(value))
+    return " ".join(text.split()).strip()
+
+
+def script_ratio(text: str, start: str, end: str) -> float:
+    letters = [char for char in text if char.isalpha()]
+
+    if not letters:
+        return 0.0
+
+    hits = sum(start <= char <= end for char in letters)
+    return hits / len(letters)
+
+
+def sinhala_ratio(text: str) -> float:
+    return script_ratio(text, "\u0D80", "\u0DFF")
+
+
+def tamil_ratio(text: str) -> float:
+    return script_ratio(text, "\u0B80", "\u0BFF")
+
+
+def download_bytes(url: str) -> bytes:
     request = urllib.request.Request(
         url,
-        headers={
-            "User-Agent": "SiMTEB-dataset-preparation/1.0",
-        },
+        headers={"User-Agent": "SiMTEB-dataset-preparation/1.0"},
     )
 
     with urllib.request.urlopen(request) as response:
         return response.read()
 
 
-def sinhala_ratio(text: str) -> float:
-    letters = [
-        char
-        for char in text
-        if char.isalpha()
-    ]
-
-    if not letters:
-        return 0.0
-
-    sinhala = sum(
-        "\u0D80" <= char <= "\u0DFF"
-        for char in letters
-    )
-
-    return sinhala / len(letters)
-
-
-def tamil_ratio(text: str) -> float:
-    letters = [
-        char
-        for char in text
-        if char.isalpha()
-    ]
-
-    if not letters:
-        return 0.0
-
-    tamil = sum(
-        "\u0B80" <= char <= "\u0BFF"
-        for char in letters
-    )
-
-    return tamil / len(letters)
-
-
-def detect_language_columns(frame: pd.DataFrame) -> tuple[str, str]:
-    """
-    Detect Sinhala and Tamil columns from Unicode script statistics.
-
-    This avoids depending on the exact column names used in the source TSV.
-    """
-
-    scores = {}
+def detect_columns(frame: pd.DataFrame) -> tuple[object, object]:
+    scores: dict[object, dict[str, float]] = {}
 
     for column in frame.columns:
-        values = (
-            frame[column]
-            .dropna()
-            .astype(str)
-            .head(500)
-        )
+        values = [
+            normalise_text(value)
+            for value in frame[column].dropna().head(500)
+        ]
+        values = [value for value in values if value]
 
-        if len(values) == 0:
+        if not values:
             continue
 
-        si_score = sum(
-            sinhala_ratio(value)
-            for value in values
-        ) / len(values)
-
-        ta_score = sum(
-            tamil_ratio(value)
-            for value in values
-        ) / len(values)
-
         scores[column] = {
-            "sinhala": si_score,
-            "tamil": ta_score,
+            "sinhala": sum(sinhala_ratio(value) for value in values) / len(values),
+            "tamil": sum(tamil_ratio(value) for value in values) / len(values),
         }
 
-    if not scores:
-        raise RuntimeError(
-            "Could not inspect any text columns in source TSV."
-        )
-
-    print()
     print("Language-column scores:")
-
     for column, score in scores.items():
         print(
-            f"  {column!r}: "
-            f"Sinhala={score['sinhala']:.4f}, "
-            f"Tamil={score['tamil']:.4f}"
+            f"  column {column!r}: "
+            f"Sinhala={score['sinhala']:.4f}, Tamil={score['tamil']:.4f}"
         )
 
-    sinhala_column = max(
-        scores,
-        key=lambda column: scores[column]["sinhala"],
-    )
+    if len(scores) < 2:
+        raise RuntimeError("Could not identify two textual columns.")
 
-    tamil_column = max(
-        scores,
-        key=lambda column: scores[column]["tamil"],
-    )
+    sinhala_col = max(scores, key=lambda col: scores[col]["sinhala"])
+    tamil_col = max(scores, key=lambda col: scores[col]["tamil"])
 
-    if sinhala_column == tamil_column:
-        raise RuntimeError(
-            "Sinhala and Tamil were detected as the same column."
-        )
+    if sinhala_col == tamil_col:
+        raise RuntimeError("Sinhala and Tamil resolved to the same column.")
 
-    if scores[sinhala_column]["sinhala"] < 0.50:
-        raise RuntimeError(
-            "Could not confidently identify a Sinhala column."
-        )
+    if scores[sinhala_col]["sinhala"] < 0.50:
+        raise RuntimeError("Could not confidently identify the Sinhala column.")
 
-    if scores[tamil_column]["tamil"] < 0.50:
-        raise RuntimeError(
-            "Could not confidently identify a Tamil column."
-        )
+    if scores[tamil_col]["tamil"] < 0.50:
+        raise RuntimeError("Could not confidently identify the Tamil column.")
 
-    return sinhala_column, tamil_column
+    return sinhala_col, tamil_col
 
 
-def load_source(url: str) -> pd.DataFrame:
-    print(f"Downloading: {url}")
+def strict_one_to_one(rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    unique = {}
+    for row in rows:
+        unique[(row["sentence1"], row["sentence2"])] = row
 
-    raw = download_tsv(url)
+    deduplicated = list(unique.values())
+    source_counts = Counter(row["sentence1"] for row in deduplicated)
+    target_counts = Counter(row["sentence2"] for row in deduplicated)
 
+    clean = [
+        row
+        for row in deduplicated
+        if source_counts[row["sentence1"]] == 1
+        and target_counts[row["sentence2"]] == 1
+    ]
+
+    print(f"Exact duplicate pairs removed: {len(rows) - len(deduplicated):,}")
     print(
-        f"Downloaded: {len(raw):,} bytes"
+        "Sinhala strings with multiple Tamil targets: "
+        f"{sum(count > 1 for count in source_counts.values()):,}"
     )
-
-    text = raw.decode("utf-8")
-
-    # First try assuming the TSV has a header.
-    frame = pd.read_csv(
-        io.StringIO(text),
-        sep="\t",
-        dtype=str,
+    print(
+        "Tamil strings with multiple Sinhala sources: "
+        f"{sum(count > 1 for count in target_counts.values()):,}"
     )
+    print(f"Strict one-to-one pairs: {len(clean):,}")
 
-    # If pandas interpreted the first data row as headers and we only
-    # have obviously sentence-like column names, retry without a header.
-    if len(frame.columns) == 2:
-        column_names = [
-            str(column)
-            for column in frame.columns
-        ]
-
-        looks_like_data = any(
-            sinhala_ratio(column) > 0.50
-            or tamil_ratio(column) > 0.50
-            for column in column_names
-        )
-
-        if looks_like_data:
-            frame = pd.read_csv(
-                io.StringIO(text),
-                sep="\t",
-                dtype=str,
-                header=None,
-                names=[
-                    "column_0",
-                    "column_1",
-                ],
-            )
-
-    return frame
+    return clean
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
-            "Prepare the Tamil-Sinhala parallel data from SinGen "
-            "for SiMTEB bitext mining."
+            "Prepare SinGen TamSiPara as bidirectional Sinhala-Tamil "
+            "SiMTEB bitext-mining configs."
         )
     )
-
-    parser.add_argument(
-        "--source-url",
-        default=SOURCE_URL,
-        help="Source TSV URL.",
-    )
-
-    parser.add_argument(
-        "--repo-id",
-        default=TARGET_REPO,
-        help="Target Hugging Face repository.",
-    )
-
-    parser.add_argument(
-        "--test-size",
-        type=int,
-        default=DEFAULT_TEST_SIZE,
-        help="Number of aligned pairs retained for bitext evaluation.",
-    )
-
-    parser.add_argument(
-        "--seed",
-        type=int,
-        default=DEFAULT_SEED,
-        help="Sampling seed.",
-    )
-
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Prepare and inspect without uploading.",
-    )
-
+    parser.add_argument("--source-url", default=SOURCE_URL)
+    parser.add_argument("--repo-id", default=TARGET_REPO)
+    parser.add_argument("--test-size", type=int, default=DEFAULT_TEST_SIZE)
+    parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
-    # ------------------------------------------------------------
-    # Load source TSV
-    # ------------------------------------------------------------
+    print(f"Downloading: {args.source_url}")
+    raw_bytes = download_bytes(args.source_url)
+    print(f"Downloaded: {len(raw_bytes):,} bytes")
 
-    frame = load_source(
-        args.source_url
+    text = raw_bytes.decode("utf-8")
+
+    # Read without assuming headers.  If the first row is a textual header it
+    # will naturally be rejected by the script-ratio filter below.
+    frame = pd.read_csv(
+        io.StringIO(text),
+        sep="\t",
+        header=None,
+        dtype=str,
+        keep_default_na=False,
     )
 
-    print()
-    print(
-        f"Raw rows: {len(frame):,}"
-    )
+    print(f"Raw rows: {len(frame):,}")
+    print(f"Columns:  {list(frame.columns)}")
 
-    print(
-        f"Columns: {list(frame.columns)}"
-    )
-
-    if len(frame.columns) < 2:
+    if frame.shape[1] != 2:
         raise RuntimeError(
-            "Expected at least two columns in the Tamil-Sinhala TSV."
+            "Expected exactly two TSV columns, but found "
+            f"{frame.shape[1]}."
         )
 
-    # ------------------------------------------------------------
-    # Detect Sinhala/Tamil columns
-    # ------------------------------------------------------------
-
-    sinhala_col, tamil_col = detect_language_columns(
-        frame
-    )
-
-    print()
-    print(
-        f"Sinhala column: {sinhala_col}"
-    )
-
-    print(
-        f"Tamil column:   {tamil_col}"
-    )
-
-    # ------------------------------------------------------------
-    # Convert aligned pairs
-    # ------------------------------------------------------------
+    sinhala_col, tamil_col = detect_columns(frame)
+    print(f"Sinhala column: {sinhala_col!r}")
+    print(f"Tamil column:   {tamil_col!r}")
 
     rows = []
-
     skipped_empty = 0
-    skipped_wrong_script = 0
+    skipped_script = 0
 
-    for _, row in frame.iterrows():
-
-        sinhala = (
-            ""
-            if pd.isna(row[sinhala_col])
-            else str(row[sinhala_col]).strip()
-        )
-
-        tamil = (
-            ""
-            if pd.isna(row[tamil_col])
-            else str(row[tamil_col]).strip()
-        )
+    for _, source_row in frame.iterrows():
+        sinhala = normalise_text(source_row[sinhala_col])
+        tamil = normalise_text(source_row[tamil_col])
 
         if not sinhala or not tamil:
             skipped_empty += 1
             continue
 
-        # Basic language sanity check.
-        if (
-            sinhala_ratio(sinhala) < 0.50
-            or tamil_ratio(tamil) < 0.50
-        ):
-            skipped_wrong_script += 1
+        if sinhala_ratio(sinhala) < 0.50 or tamil_ratio(tamil) < 0.50:
+            skipped_script += 1
             continue
 
-        rows.append(
-            {
-                "sentence1": sinhala,
-                "sentence2": tamil,
-            }
-        )
+        rows.append({"sentence1": sinhala, "sentence2": tamil})
 
-    print()
-    print(
-        f"Usable aligned pairs: {len(rows):,}"
-    )
+    print(f"Usable aligned pairs:         {len(rows):,}")
+    print(f"Empty pairs dropped:          {skipped_empty:,}")
+    print(f"Script-mismatch rows dropped: {skipped_script:,}")
 
-    print(
-        f"Skipped empty pairs: {skipped_empty:,}"
-    )
+    rows = strict_one_to_one(rows)
 
-    print(
-        f"Skipped script-mismatch pairs: "
-        f"{skipped_wrong_script:,}"
-    )
-
-    if not rows:
+    if len(rows) < args.test_size:
         raise RuntimeError(
-            "No usable Tamil-Sinhala aligned pairs found."
+            f"Only {len(rows):,} strict one-to-one pairs remain; "
+            f"requested --test-size={args.test_size:,}."
         )
 
-    # ------------------------------------------------------------
-    # Exact pair deduplication
-    # ------------------------------------------------------------
-
-    unique_pairs = {}
-
-    for row in rows:
-        key = (
-            row["sentence1"],
-            row["sentence2"],
-        )
-
-        unique_pairs[key] = row
-
-    deduplicated = list(
-        unique_pairs.values()
-    )
-
-    print()
-    print(
-        "Exact duplicate pair occurrences removed: "
-        f"{len(rows) - len(deduplicated):,}"
-    )
-
-    print(
-        f"Unique aligned pairs: "
-        f"{len(deduplicated):,}"
-    )
-
-    # ------------------------------------------------------------
-    # Check one-to-many / many-to-one alignments
-    # ------------------------------------------------------------
-
-    sinhala_counts = Counter(
-        row["sentence1"]
-        for row in deduplicated
-    )
-
-    tamil_counts = Counter(
-        row["sentence2"]
-        for row in deduplicated
-    )
-
-    repeated_sinhala = sum(
-        count > 1
-        for count in sinhala_counts.values()
-    )
-
-    repeated_tamil = sum(
-        count > 1
-        for count in tamil_counts.values()
-    )
-
-    print()
-    print(
-        "Sinhala sentences aligned to multiple Tamil sentences: "
-        f"{repeated_sinhala:,}"
-    )
-
-    print(
-        "Tamil sentences aligned to multiple Sinhala sentences: "
-        f"{repeated_tamil:,}"
-    )
-
-    # For standard bitext mining we want a one-to-one gold set.
-    # Drop any sentence that participates in more than one alignment.
-
-    one_to_one = [
-        row
-        for row in deduplicated
-        if (
-            sinhala_counts[row["sentence1"]] == 1
-            and tamil_counts[row["sentence2"]] == 1
-        )
-    ]
-
-    print()
-    print(
-        f"Strict one-to-one pairs: "
-        f"{len(one_to_one):,}"
-    )
-
-    if len(one_to_one) < args.test_size:
-        raise RuntimeError(
-            f"Only {len(one_to_one):,} strict one-to-one pairs "
-            f"remain, but --test-size={args.test_size:,}."
-        )
-
-    # ------------------------------------------------------------
-    # Fixed deterministic test sample
-    # ------------------------------------------------------------
-
-    test_frame = (
-        pd.DataFrame(one_to_one)
-        .sample(
-            n=args.test_size,
-            random_state=args.seed,
-            replace=False,
-        )
+    sampled = (
+        pd.DataFrame(rows)
+        .sample(n=args.test_size, random_state=args.seed, replace=False)
         .reset_index(drop=True)
+        .to_dict("records")
     )
 
-    test_dataset = Dataset.from_pandas(
-        test_frame,
-        preserve_index=False,
+    forward = Dataset.from_list(sampled)
+    reverse = Dataset.from_list(
+        [
+            {
+                "sentence1": row["sentence2"],
+                "sentence2": row["sentence1"],
+            }
+            for row in sampled
+        ]
     )
 
-    dataset = DatasetDict(
-        {
-            "test": test_dataset,
-        }
-    )
-
-    # ------------------------------------------------------------
-    # Final audit
-    # ------------------------------------------------------------
-
-    print()
-    print(
-        f"Final SiMTEB test size: "
-        f"{len(dataset['test']):,}"
-    )
-
-    print()
-    print("Example:")
-    print(
-        ascii(
-            dataset["test"][0]
-        )
-    )
-
-    # ------------------------------------------------------------
-    # Dry run
-    # ------------------------------------------------------------
+    print(f"Final held-out pairs: {len(forward):,}")
+    print("Forward example:", ascii(forward[0]))
+    print("Reverse example:", ascii(reverse[0]))
 
     if args.dry_run:
-
-        print()
-        print(
-            "Dry run complete. "
-            "Dataset was NOT uploaded."
-        )
-
+        print("Dry run complete. Dataset was NOT uploaded.")
         return
 
-    # ------------------------------------------------------------
-    # Upload
-    # ------------------------------------------------------------
-
-    print()
-    print(
-        f"Uploading to: {args.repo_id}"
+    revision = push_bidirectional_bitext_dataset(
+        repo_id=args.repo_id,
+        forward=forward,
+        reverse=reverse,
+        forward_config=FORWARD_CONFIG,
+        reverse_config=REVERSE_CONFIG,
     )
 
-    revision = push_dataset_dict(
-        dataset,
-        args.repo_id,
-    )
-
-    print()
-    print(
-        "Preparation complete."
-    )
-
-    print(
-        "Pin this revision in "
-        "TamSiParaSinhalaTamilBitextMining:"
-    )
-
+    print("Pin this revision in both TamSiPara SiMTEB task classes:")
     print(revision)
 
 
