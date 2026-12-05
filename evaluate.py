@@ -12,7 +12,7 @@ from simteb.registry import get_tasks
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Evaluate embedding models on SiMTEB."
+        description="Evaluate an embedding model on SiMTEB."
     )
 
     parser.add_argument(
@@ -32,7 +32,7 @@ def parse_args():
         "--cache-folder",
         type=str,
         default="results",
-        help="Folder in which MTEB result JSON files are stored.",
+        help="Directory in which MTEB result files are stored.",
     )
 
     parser.add_argument(
@@ -40,8 +40,8 @@ def parse_args():
         action="append",
         default=None,
         help=(
-            "Evaluate only a specific SiMTEB task. "
-            "Can be supplied multiple times."
+            "Evaluate one task only. "
+            "Can be specified multiple times."
         ),
     )
 
@@ -50,8 +50,8 @@ def parse_args():
         action="append",
         default=None,
         help=(
-            "Evaluate only a specific SiMTEB category. "
-            "Can be supplied multiple times."
+            "Evaluate one task category only. "
+            "Can be specified multiple times."
         ),
     )
 
@@ -65,10 +65,14 @@ def select_tasks(args):
         )
 
     if args.task:
-        return get_tasks(names=args.task)
+        return get_tasks(
+            names=args.task
+        )
 
     if args.category:
-        return get_tasks(categories=args.category)
+        return get_tasks(
+            categories=args.category
+        )
 
     return get_benchmark_tasks()
 
@@ -76,11 +80,23 @@ def select_tasks(args):
 def main():
     args = parse_args()
 
-    cache_folder = Path(args.cache_folder).resolve()
-    cache_folder.mkdir(
+    results_dir = Path(
+        args.cache_folder
+    ).resolve()
+
+    results_dir.mkdir(
         parents=True,
         exist_ok=True,
     )
+
+    # --------------------------------------------------------
+    # Instantiate tasks BEFORE loading the large model.
+    #
+    # This catches registry/version problems such as the
+    # SIB200 v2/v3 issue before spending time loading a model.
+    # --------------------------------------------------------
+
+    tasks = select_tasks(args)
 
     print()
     print("=" * 70)
@@ -88,33 +104,18 @@ def main():
     print("=" * 70)
     print(f"Model:       {args.model}")
     print(f"Batch size:  {args.batch_size}")
-    print(f"Results:     {cache_folder}")
+    print(f"Results:     {results_dir}")
     print(f"HF_HOME:     {os.environ.get('HF_HOME', '')}")
     print(
-        "HF datasets:",
-        os.environ.get(
-            "HF_DATASETS_CACHE",
-            "",
-        ),
+        f"HF datasets: "
+        f"{os.environ.get('HF_DATASETS_CACHE', '')}"
     )
     print(
-        "XDG cache:  ",
-        os.environ.get(
-            "XDG_CACHE_HOME",
-            "",
-        ),
+        f"XDG cache:   "
+        f"{os.environ.get('XDG_CACHE_HOME', '')}"
     )
     print("=" * 70)
     print()
-
-    print(f"Loading model: {args.model}")
-    print()
-
-    model = mteb.get_model(
-        args.model
-    )
-
-    tasks = select_tasks(args)
 
     print("Tasks:")
 
@@ -124,21 +125,31 @@ def main():
         )
 
     print()
-    print("Starting evaluation...")
+    print(f"Loading model: {args.model}")
     print()
 
-    # MTEB ResultCache stores each task result as JSON.
-    cache = mteb.ResultCache(
-        cache_path=cache_folder
+    model = mteb.get_model(
+        args.model
     )
+
+    # --------------------------------------------------------
+    # Results cache
+    # --------------------------------------------------------
+
+    cache = mteb.ResultCache(
+        cache_path=results_dir
+    )
+
+    print("Starting evaluation...")
+    print()
 
     results = mteb.evaluate(
         model,
         tasks=tasks,
         cache=cache,
 
-        # IMPORTANT:
-        # recompute every task even if a result already exists
+        # Re-evaluate every requested task even when a result
+        # for this model/task already exists.
         overwrite_strategy="always",
 
         encode_kwargs={
@@ -149,8 +160,9 @@ def main():
     print()
     print("=" * 70)
     print("Evaluation completed")
+    print(f"Model:   {args.model}")
+    print(f"Results: {results_dir}")
     print("=" * 70)
-    print(f"Results saved to: {cache_folder}")
     print()
 
     return results

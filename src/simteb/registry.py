@@ -12,44 +12,36 @@ from simteb.tasks.bitext_mining import (
     TamSiParaSinhalaTamilBitextMining,
     TamSiParaTamilSinhalaBitextMining,
 )
-
 from simteb.tasks.classification import (
     SOLDClassification,
     SinhalaMisinformationClassification,
 )
-
 from simteb.tasks.clustering import (
     NSinaCategoryClustering,
 )
-
 from simteb.tasks.multilabel_classification import (
     SalAngaBhavaAspectClassification,
     SinhalaEntityTypeClassification,
 )
-
 from simteb.tasks.pair_classification import (
     SinhalaContextualSentiment,
     SinhalaHeadlinePrediction,
 )
-
 from simteb.tasks.pair_regression import (
     SinhalaEnglishQEDA,
     SinhalaEnglishQEHTER,
 )
-
 from simteb.tasks.reranking import (
     M2DSSinhalaReranking,
     SiTSEReranking,
     XLSumSinhalaReranking,
 )
-
 from simteb.tasks.retrieval import (
     M2DSSinhalaRetrieval,
     NSinaHeadlineRetrieval,
     SiTSERetrieval,
     XLSumSinhalaRetrieval,
 )
-
 from simteb.tasks.sts import (
     MUSTSSinhalaSTS,
 )
@@ -69,9 +61,6 @@ def _builtin_task(name: str, **kwargs):
 def _sinhala_news_classification():
     """
     Current maintained MTEB version of Sinhala News Classification.
-
-    SiMTEB keeps the public benchmark name
-    'SinhalaNewsClassification', while internally using v2.
     """
     return _builtin_task(
         "SinhalaNewsClassification.v2"
@@ -80,67 +69,24 @@ def _sinhala_news_classification():
 
 def _sib200_classification():
     """
-    Load only the Sinhala subset of the current SIB200
-    classification task.
+    Current SIB200 Classification version, restricted to Sinhala.
     """
 
-    try:
-        return _builtin_task(
-            "SIB200Classification.v2",
-            hf_subsets=["sin_Sinh"],
-        )
-
-    except Exception:
-        task = _builtin_task(
-            "SIB200Classification.v2"
-        )
-
-        subsets = list(
-            getattr(task, "hf_subsets", []) or []
-        )
-
-        if "sin_Sinh" not in subsets:
-            raise RuntimeError(
-                "Current MTEB does not expose the expected "
-                "SIB200 Sinhala subset 'sin_Sinh'. "
-                f"Available subsets: {subsets!r}"
-            )
-
-        task.hf_subsets = ["sin_Sinh"]
-
-        return task
+    return _builtin_task(
+        "SIB200Classification.v3",
+        hf_subsets=["sin_Sinh"],
+    )
 
 
 def _sib200_clustering():
     """
-    Load only the Sinhala subset of SIB200 clustering.
+    SIB200 clustering restricted to Sinhala.
     """
 
-    try:
-        return _builtin_task(
-            "SIB200ClusteringS2S",
-            hf_subsets=["sin_Sinh"],
-        )
-
-    except Exception:
-        task = _builtin_task(
-            "SIB200ClusteringS2S"
-        )
-
-        subsets = list(
-            getattr(task, "hf_subsets", []) or []
-        )
-
-        if "sin_Sinh" not in subsets:
-            raise RuntimeError(
-                "Current MTEB does not expose the expected "
-                "SIB200 Sinhala subset 'sin_Sinh'. "
-                f"Available subsets: {subsets!r}"
-            )
-
-        task.hf_subsets = ["sin_Sinh"]
-
-        return task
+    return _builtin_task(
+        "SIB200ClusteringS2S",
+        hf_subsets=["sin_Sinh"],
+    )
 
 
 # ============================================================
@@ -149,10 +95,7 @@ def _sib200_clustering():
 
 TASK_REGISTRY: dict[str, TaskFactory] = {
 
-    # --------------------------------------------------------
     # Classification
-    # --------------------------------------------------------
-
     "SOLDClassification":
         SOLDClassification,
 
@@ -166,10 +109,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         _sib200_classification,
 
 
-    # --------------------------------------------------------
     # Clustering
-    # --------------------------------------------------------
-
     "NSinaCategoryClustering":
         NSinaCategoryClustering,
 
@@ -177,10 +117,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         _sib200_clustering,
 
 
-    # --------------------------------------------------------
     # Pair Classification
-    # --------------------------------------------------------
-
     "SinhalaHeadlinePrediction":
         SinhalaHeadlinePrediction,
 
@@ -188,10 +125,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SinhalaContextualSentiment,
 
 
-    # --------------------------------------------------------
     # Regression
-    # --------------------------------------------------------
-
     "SinhalaEnglishQEDA":
         SinhalaEnglishQEDA,
 
@@ -199,18 +133,12 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SinhalaEnglishQEHTER,
 
 
-    # --------------------------------------------------------
     # STS
-    # --------------------------------------------------------
-
     "MUSTSSinhalaSTS":
         MUSTSSinhalaSTS,
 
 
-    # --------------------------------------------------------
     # Bitext Mining
-    # --------------------------------------------------------
-
     "FLORESEnglishSinhalaBitextMining":
         FLORESEnglishSinhalaBitextMining,
 
@@ -230,10 +158,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SinhalaPaliBitextMining,
 
 
-    # --------------------------------------------------------
     # Retrieval
-    # --------------------------------------------------------
-
     "NSinaHeadlineRetrieval":
         NSinaHeadlineRetrieval,
 
@@ -247,10 +172,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SiTSERetrieval,
 
 
-    # --------------------------------------------------------
     # Reranking
-    # --------------------------------------------------------
-
     "M2DSSinhalaReranking":
         M2DSSinhalaReranking,
 
@@ -261,10 +183,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SiTSEReranking,
 
 
-    # --------------------------------------------------------
     # Multilabel Classification
-    # --------------------------------------------------------
-
     "SalAngaBhavaAspectClassification":
         SalAngaBhavaAspectClassification,
 
@@ -274,7 +193,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
 
 
 # ============================================================
-# Task categories
+# Category registry
 # ============================================================
 
 CATEGORY_REGISTRY: dict[str, list[str]] = {
@@ -340,12 +259,10 @@ CATEGORY_ALIASES = {
 
 
 # ============================================================
-# Registry interface
+# Public API
 # ============================================================
 
 def get_task(name: str):
-    """Instantiate one SiMTEB task."""
-
     if name not in TASK_REGISTRY:
         raise KeyError(
             f"Unknown task {name!r}. "
@@ -359,8 +276,6 @@ def get_tasks(
     names: list[str] | None = None,
     categories: list[str] | None = None,
 ):
-    """Instantiate a set of SiMTEB tasks."""
-
     if names is not None and categories is not None:
         raise ValueError(
             "Specify names or categories, not both."
@@ -394,7 +309,6 @@ def get_tasks(
                 CATEGORY_REGISTRY[category]
             )
 
-        # preserve order and remove duplicates
         selected = list(
             dict.fromkeys(selected)
         )
