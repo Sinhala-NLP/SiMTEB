@@ -12,58 +12,77 @@ from simteb.tasks.bitext_mining import (
     TamSiParaSinhalaTamilBitextMining,
     TamSiParaTamilSinhalaBitextMining,
 )
+
 from simteb.tasks.classification import (
     SOLDClassification,
     SinhalaMisinformationClassification,
 )
-from simteb.tasks.clustering import NSinaCategoryClustering
+
+from simteb.tasks.clustering import (
+    NSinaCategoryClustering,
+)
+
 from simteb.tasks.multilabel_classification import (
     SalAngaBhavaAspectClassification,
     SinhalaEntityTypeClassification,
 )
+
 from simteb.tasks.pair_classification import (
     SinhalaContextualSentiment,
     SinhalaHeadlinePrediction,
 )
+
 from simteb.tasks.pair_regression import (
     SinhalaEnglishQEDA,
     SinhalaEnglishQEHTER,
 )
+
 from simteb.tasks.reranking import (
     M2DSSinhalaReranking,
     SiTSEReranking,
     XLSumSinhalaReranking,
 )
+
 from simteb.tasks.retrieval import (
     M2DSSinhalaRetrieval,
     NSinaHeadlineRetrieval,
     SiTSERetrieval,
     XLSumSinhalaRetrieval,
 )
-from simteb.tasks.sts import MUSTSSinhalaSTS
+
+from simteb.tasks.sts import (
+    MUSTSSinhalaSTS,
+)
 
 
 TaskFactory = Callable[[], object]
 
 
+# ============================================================
+# Native MTEB tasks
+# ============================================================
+
 def _builtin_task(name: str, **kwargs):
-    """Load a maintained MTEB task while keeping SiMTEB's registry uniform."""
     return mteb.get_task(name, **kwargs)
 
 
-# ============================================================
-# Maintained MTEB tasks
-# ============================================================
-
-
 def _sinhala_news_classification():
+    """
+    Current maintained MTEB version of Sinhala News Classification.
+
+    SiMTEB keeps the public benchmark name
+    'SinhalaNewsClassification', while internally using v2.
+    """
     return _builtin_task(
         "SinhalaNewsClassification.v2"
     )
 
 
 def _sib200_classification():
-    """Load only the Sinhala subset of SIB200 Classification v2."""
+    """
+    Load only the Sinhala subset of the current SIB200
+    classification task.
+    """
 
     try:
         return _builtin_task(
@@ -93,7 +112,9 @@ def _sib200_classification():
 
 
 def _sib200_clustering():
-    """Load only the Sinhala subset of SIB200 Clustering."""
+    """
+    Load only the Sinhala subset of SIB200 clustering.
+    """
 
     try:
         return _builtin_task(
@@ -128,7 +149,10 @@ def _sib200_clustering():
 
 TASK_REGISTRY: dict[str, TaskFactory] = {
 
+    # --------------------------------------------------------
     # Classification
+    # --------------------------------------------------------
+
     "SOLDClassification":
         SOLDClassification,
 
@@ -142,7 +166,10 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         _sib200_classification,
 
 
+    # --------------------------------------------------------
     # Clustering
+    # --------------------------------------------------------
+
     "NSinaCategoryClustering":
         NSinaCategoryClustering,
 
@@ -150,7 +177,10 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         _sib200_clustering,
 
 
+    # --------------------------------------------------------
     # Pair Classification
+    # --------------------------------------------------------
+
     "SinhalaHeadlinePrediction":
         SinhalaHeadlinePrediction,
 
@@ -158,7 +188,10 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SinhalaContextualSentiment,
 
 
+    # --------------------------------------------------------
     # Regression
+    # --------------------------------------------------------
+
     "SinhalaEnglishQEDA":
         SinhalaEnglishQEDA,
 
@@ -166,28 +199,30 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SinhalaEnglishQEHTER,
 
 
+    # --------------------------------------------------------
     # STS
+    # --------------------------------------------------------
+
     "MUSTSSinhalaSTS":
         MUSTSSinhalaSTS,
 
 
+    # --------------------------------------------------------
     # Bitext Mining
+    # --------------------------------------------------------
 
-    # FLORES
     "FLORESEnglishSinhalaBitextMining":
         FLORESEnglishSinhalaBitextMining,
 
     "FLORESSinhalaEnglishBitextMining":
         FLORESSinhalaEnglishBitextMining,
 
-    # TamSiPara
     "TamSiParaSinhalaTamilBitextMining":
         TamSiParaSinhalaTamilBitextMining,
 
     "TamSiParaTamilSinhalaBitextMining":
         TamSiParaTamilSinhalaBitextMining,
 
-    # Pali-Sinhala
     "PaliSinhalaBitextMining":
         PaliSinhalaBitextMining,
 
@@ -195,7 +230,10 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SinhalaPaliBitextMining,
 
 
+    # --------------------------------------------------------
     # Retrieval
+    # --------------------------------------------------------
+
     "NSinaHeadlineRetrieval":
         NSinaHeadlineRetrieval,
 
@@ -209,7 +247,10 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SiTSERetrieval,
 
 
+    # --------------------------------------------------------
     # Reranking
+    # --------------------------------------------------------
+
     "M2DSSinhalaReranking":
         M2DSSinhalaReranking,
 
@@ -220,7 +261,10 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
         SiTSEReranking,
 
 
+    # --------------------------------------------------------
     # Multilabel Classification
+    # --------------------------------------------------------
+
     "SalAngaBhavaAspectClassification":
         SalAngaBhavaAspectClassification,
 
@@ -230,7 +274,7 @@ TASK_REGISTRY: dict[str, TaskFactory] = {
 
 
 # ============================================================
-# Category registry
+# Task categories
 # ============================================================
 
 CATEGORY_REGISTRY: dict[str, list[str]] = {
@@ -295,8 +339,12 @@ CATEGORY_ALIASES = {
 }
 
 
+# ============================================================
+# Registry interface
+# ============================================================
+
 def get_task(name: str):
-    """Instantiate a single SiMTEB task."""
+    """Instantiate one SiMTEB task."""
 
     if name not in TASK_REGISTRY:
         raise KeyError(
@@ -307,8 +355,11 @@ def get_task(name: str):
     return TASK_REGISTRY[name]()
 
 
-def get_tasks(names=None, categories=None):
-    """Instantiate SiMTEB tasks."""
+def get_tasks(
+    names: list[str] | None = None,
+    categories: list[str] | None = None,
+):
+    """Instantiate a set of SiMTEB tasks."""
 
     if names is not None and categories is not None:
         raise ValueError(
@@ -343,6 +394,7 @@ def get_tasks(names=None, categories=None):
                 CATEGORY_REGISTRY[category]
             )
 
+        # preserve order and remove duplicates
         selected = list(
             dict.fromkeys(selected)
         )
@@ -353,6 +405,6 @@ def get_tasks(names=None, categories=None):
         ]
 
     return [
-        factory()
-        for factory in TASK_REGISTRY.values()
+        get_task(name)
+        for name in TASK_REGISTRY
     ]
