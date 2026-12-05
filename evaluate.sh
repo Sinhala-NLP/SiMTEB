@@ -14,7 +14,6 @@
 #SBATCH --error=logs/simteb_%j.err
 
 
-set -euo pipefail
 
 
 # ============================================================
