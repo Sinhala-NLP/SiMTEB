@@ -15,7 +15,6 @@
 
 
 
-
 # ============================================================
 # Environment
 # ============================================================
@@ -42,14 +41,14 @@ export TOKENIZERS_PARALLELISM=false
 
 
 # ============================================================
-# Scratch base
+# Scratch
 # ============================================================
 
 export SCRATCH_BASE=/scratch/hpc/37/ranasint
 
 
 # ============================================================
-# Hugging Face
+# Hugging Face cache
 # ============================================================
 
 export HF_HOME="${SCRATCH_BASE}/hf_cache"
@@ -63,7 +62,6 @@ export HF_XET_CACHE="${HF_HOME}/xet"
 export HF_TOKEN_PATH="${HF_HOME}/token"
 
 export HF_XET_HIGH_PERFORMANCE=1
-
 export HF_HUB_DISABLE_TELEMETRY=1
 
 
@@ -75,7 +73,7 @@ export XDG_CACHE_HOME="${SCRATCH_BASE}/cache"
 
 
 # ============================================================
-# PyTorch / TorchInductor / Triton
+# PyTorch / Triton cache
 # ============================================================
 
 export TORCHINDUCTOR_CACHE_DIR="${SCRATCH_BASE}/torchinductor_cache"
@@ -88,7 +86,7 @@ export CUDA_CACHE_PATH="${SCRATCH_BASE}/cuda_cache"
 
 
 # ============================================================
-# Temporary compilation files
+# Temporary files
 # ============================================================
 
 export TMPDIR="${SCRATCH_BASE}/tmp/${SLURM_JOB_ID}"
@@ -99,19 +97,20 @@ export TEMP="${TMPDIR}"
 
 
 # ============================================================
-# MTEB cache
+# SiMTEB results
+#
+# Results are stored in the project, NOT scratch.
 # ============================================================
 
-export MTEB_CACHE="${SCRATCH_BASE}/mteb_cache"
+export SIMTEB_RESULTS="$SLURM_SUBMIT_DIR/results"
 
 
 # ============================================================
-# Create directories
+# Create cache directories
 # ============================================================
 
 mkdir -p \
     logs \
-    results \
     "$HF_HOME" \
     "$HF_HUB_CACHE" \
     "$HF_DATASETS_CACHE" \
@@ -121,8 +120,23 @@ mkdir -p \
     "$TRITON_CACHE_DIR" \
     "$TRITON_HOME" \
     "$CUDA_CACHE_PATH" \
-    "$TMPDIR" \
-    "$MTEB_CACHE"
+    "$TMPDIR"
+
+
+# ============================================================
+# Start results from scratch
+# ============================================================
+
+echo
+echo "============================================================"
+echo "Removing previous SiMTEB results"
+echo "============================================================"
+echo "$SIMTEB_RESULTS"
+echo
+
+rm -rf "$SIMTEB_RESULTS"
+
+mkdir -p "$SIMTEB_RESULTS"
 
 
 # ============================================================
@@ -145,45 +159,30 @@ else
     echo
 
     exit 1
-fi
 
+fi
 
 unset HF_HUB_DISABLE_IMPLICIT_TOKEN || true
 
 
 # ============================================================
-# Runtime information
+# Environment information
 # ============================================================
 
 echo
 echo "============================================================"
-echo "SiMTEB evaluation"
+echo "SiMTEB evaluation environment"
 echo "============================================================"
-
-echo "Node:"
-hostname
-
-echo
-echo "Working directory:"
-pwd
-
-echo
-echo "Python:"
-which python
-python --version
-
-echo
-echo "Caches:"
-echo "HF_HOME=$HF_HOME"
-echo "MTEB_CACHE=$MTEB_CACHE"
-echo "XDG_CACHE_HOME=$XDG_CACHE_HOME"
-echo "TORCHINDUCTOR_CACHE_DIR=$TORCHINDUCTOR_CACHE_DIR"
-echo "TRITON_CACHE_DIR=$TRITON_CACHE_DIR"
-echo "TRITON_HOME=$TRITON_HOME"
-echo "CUDA_CACHE_PATH=$CUDA_CACHE_PATH"
-echo "TMPDIR=$TMPDIR"
-
-echo
+echo "Node:                    $(hostname)"
+echo "Working directory:       $(pwd)"
+echo "Results:                 $SIMTEB_RESULTS"
+echo "HF_HOME:                 $HF_HOME"
+echo "HF datasets:             $HF_DATASETS_CACHE"
+echo "TorchInductor cache:     $TORCHINDUCTOR_CACHE_DIR"
+echo "Triton cache:            $TRITON_CACHE_DIR"
+echo "TMPDIR:                  $TMPDIR"
+echo "Python:                  $(which python)"
+echo "Python version:          $(python --version)"
 echo "============================================================"
 echo
 
@@ -217,7 +216,7 @@ MODELS=(
 
 
 # ============================================================
-# Evaluation
+# Run SiMTEB
 # ============================================================
 
 for model in "${MODELS[@]}"
@@ -225,13 +224,13 @@ do
 
     echo
     echo "============================================================"
-    echo "Evaluating: $model"
+    echo "Evaluating: ${model}"
     echo "Start:      $(date)"
     echo "============================================================"
     echo
 
 
-    if [[ "$model" == "codefuse-ai/F2LLM-v2-14B" ]]; then
+    if [[ "${model}" == "codefuse-ai/F2LLM-v2-14B" ]]; then
 
         BATCH_SIZE=4
 
@@ -242,21 +241,22 @@ do
     fi
 
 
-    echo "Batch size: $BATCH_SIZE"
+    echo "Batch size: ${BATCH_SIZE}"
     echo
 
 
     python -u evaluate.py \
-        --model "$model" \
-        --batch-size "$BATCH_SIZE" \
-        --cache-folder "$MTEB_CACHE"
+        --model "${model}" \
+        --batch-size "${BATCH_SIZE}" \
+        --cache-folder "${SIMTEB_RESULTS}"
 
 
     echo
     echo "============================================================"
-    echo "Completed: $model"
+    echo "Completed: ${model}"
     echo "End:       $(date)"
     echo "============================================================"
+    echo
 
 done
 
@@ -264,4 +264,6 @@ done
 echo
 echo "============================================================"
 echo "ALL SiMTEB EVALUATIONS COMPLETED"
+echo "Results:"
+echo "$SIMTEB_RESULTS"
 echo "============================================================"
