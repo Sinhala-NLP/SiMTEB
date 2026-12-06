@@ -8,7 +8,6 @@
 #SBATCH --output=logs/simteb_%A_%a.out
 #SBATCH --error=logs/simteb_%A_%a.err
 
-
 MODEL_FILE="models_open_weight.txt"
 MAX_CONCURRENT=4
 
@@ -41,8 +40,10 @@ if [[ -z "${SLURM_ARRAY_TASK_ID:-}" ]]; then
 fi
 
 # Activate environment
-source "$(conda info --base)/etc/profile.d/conda.sh"
-conda activate llm_exp
+source /etc/profile
+module add anaconda3/2023.09
+module add cuda/12.0
+source activate /storage/hpc/37/ranasint/conda_envs/llm_exp
 
 # Environment variables
 export PYTHONPATH="$PWD/src:${PYTHONPATH:-}"
