@@ -1,0 +1,47 @@
+{
+    "loader_kwargs": {},
+    "name": "emillykkejensen/EmbeddingGemma-Scandi-300m",
+    "revision": "9f3307b9f601db564a9190cb475324d128dcfe86",
+    "release_date": "2025-10-17",
+    "languages": [
+        "dan-Latn",
+        "swe-Latn",
+        "nor-Latn",
+        "nob-Latn",
+        "nno-Latn"
+    ],
+    "n_parameters": 307581696,
+    "n_active_parameters_override": null,
+    "n_embedding_parameters": 201326592,
+    "memory_usage_mb": 578.0,
+    "max_tokens": 2048.0,
+    "embed_dim": 768,
+    "license": "apache-2.0",
+    "open_weights": true,
+    "public_training_code": null,
+    "public_training_data": "https://huggingface.co/datasets/DDSC/nordic-embedding-training-data",
+    "framework": [
+        "Sentence Transformers",
+        "PyTorch",
+        "safetensors"
+    ],
+    "reference": "https://huggingface.co/emillykkejensen/EmbeddingGemma-Scandi-300m",
+    "similarity_fn_name": "cosine",
+    "use_instructions": true,
+    "training_datasets": [],
+    "adapted_from": "google/embeddinggemma-300m",
+    "superseded_by": null,
+    "modalities": [
+        "text"
+    ],
+    "model_type": [
+        "dense"
+    ],
+    "citation": "@inproceedings{reimers-2019-sentence-bert,\n    title = \"Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks\",\n    author = \"Reimers, Nils and Gurevych, Iryna\",\n    booktitle = \"Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing\",\n    month = \"11\",\n    year = \"2019\",\n    publisher = \"Association for Computational Linguistics\",\n    url = \"https://arxiv.org/abs/1908.10084\",\n}",
+    "contacts": null,
+    "experiment_kwargs": null,
+    "output_dtypes": null,
+    "extra_requirements_groups": null,
+    "loader": "SentenceTransformerEncoderWrapper",
+    "is_cross_encoder": false
+}

@@ -1,0 +1,62 @@
+{
+  "dataset_revision": "main",
+  "task_name": "FLORESSinhalaEnglishBitextMining",
+  "mteb_version": "2.26.1",
+  "scores": {
+    "test": [
+      {
+        "precision": 0.044622,
+        "recall": 0.057312,
+        "f1": 0.046556,
+        "accuracy": 0.057312,
+        "main_score": 0.046556,
+        "hf_subset": "default",
+        "languages": [
+          "sin-Sinh",
+          "eng-Latn"
+        ],
+        "mteb_version": "2.26.1"
+      }
+    ]
+  },
+  "evaluation_time": 5.480145132052712,
+  "kg_co2_emissions": null,
+  "date": 1796629296.874594,
+  "evaluation_phases": [
+    {
+      "name": "Data loading",
+      "start": 5.958951078355312e-06,
+      "end": 0.8965850139502436,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Dataset transform",
+      "start": 0.8965937020257115,
+      "end": 0.8965952210128307,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Encoding",
+      "start": 0.9941929440246895,
+      "end": 3.287602855009027,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Encoding",
+      "start": 3.3799687549471855,
+      "end": 5.424150477047078,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Scoring",
+      "start": 5.424439360038377,
+      "end": 5.449454533983953,
+      "split": "test",
+      "subset": "default"
+    }
+  ]
+}

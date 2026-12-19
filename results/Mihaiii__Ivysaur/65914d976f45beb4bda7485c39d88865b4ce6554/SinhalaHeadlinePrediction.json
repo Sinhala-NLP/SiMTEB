@@ -1,0 +1,87 @@
+{
+  "dataset_revision": "15cbde77537a2af61ab1d5c9807d77371d7d7e2a",
+  "task_name": "SinhalaHeadlinePrediction",
+  "mteb_version": "2.26.1",
+  "scores": {
+    "test": [
+      {
+        "similarity_accuracy": 0.678699,
+        "similarity_f1": 0.49,
+        "similarity_precision": 0.324503,
+        "similarity_recall": 1.0,
+        "similarity_ap": 0.363787,
+        "cosine_accuracy": 0.678699,
+        "cosine_f1": 0.49,
+        "cosine_precision": 0.324503,
+        "cosine_recall": 1.0,
+        "cosine_ap": 0.363785,
+        "manhattan_accuracy": 0.679715,
+        "manhattan_f1": 0.489435,
+        "manhattan_precision": 0.324008,
+        "manhattan_recall": 1.0,
+        "manhattan_ap": 0.360817,
+        "euclidean_accuracy": 0.679207,
+        "euclidean_f1": 0.490189,
+        "euclidean_precision": 0.324669,
+        "euclidean_recall": 1.0,
+        "euclidean_ap": 0.360266,
+        "dot_accuracy": 0.679207,
+        "dot_f1": 0.49002,
+        "dot_precision": 0.326382,
+        "dot_recall": 0.982732,
+        "dot_ap": 0.375874,
+        "max_accuracy": 0.679715,
+        "max_f1": 0.490189,
+        "max_precision": 0.326382,
+        "max_recall": 1.0,
+        "max_ap": 0.375874,
+        "main_score": 0.375874,
+        "hf_subset": "default",
+        "languages": [
+          "sin-Sinh"
+        ],
+        "mteb_version": "2.26.1"
+      }
+    ]
+  },
+  "evaluation_time": 7.306008081999607,
+  "kg_co2_emissions": null,
+  "date": 1796592383.953136,
+  "evaluation_phases": [
+    {
+      "name": "Data loading",
+      "start": 1.9606086425483227e-05,
+      "end": 0.7450829130830243,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Dataset transform",
+      "start": 0.7450919890543446,
+      "end": 0.7450964860618114,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Encoding samples 1",
+      "start": 0.7473072190769017,
+      "end": 5.9700249270536005,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Encoding samples 2",
+      "start": 5.970106606022455,
+      "end": 7.235019374988042,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Scoring",
+      "start": 7.235043578082696,
+      "end": 7.25123108108528,
+      "split": "test",
+      "subset": "default"
+    }
+  ]
+}

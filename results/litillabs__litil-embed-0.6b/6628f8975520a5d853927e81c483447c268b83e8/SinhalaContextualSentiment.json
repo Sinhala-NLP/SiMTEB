@@ -1,0 +1,130 @@
+{
+  "dataset_revision": "main",
+  "task_name": "SinhalaContextualSentiment",
+  "mteb_version": "2.26.1",
+  "scores": {
+    "test": [
+      {
+        "accuracy": 0.405498,
+        "f1": 0.396108,
+        "precision": 0.413521,
+        "recall": 0.405255,
+        "scores_per_experiment": [
+          {
+            "accuracy": 0.37823,
+            "f1": 0.375325,
+            "precision": 0.391717,
+            "recall": 0.38085
+          },
+          {
+            "accuracy": 0.429907,
+            "f1": 0.422477,
+            "precision": 0.446924,
+            "recall": 0.419861
+          },
+          {
+            "accuracy": 0.410665,
+            "f1": 0.407883,
+            "precision": 0.428163,
+            "recall": 0.410181
+          },
+          {
+            "accuracy": 0.405168,
+            "f1": 0.39614,
+            "precision": 0.401698,
+            "recall": 0.406133
+          },
+          {
+            "accuracy": 0.388675,
+            "f1": 0.384277,
+            "precision": 0.397601,
+            "recall": 0.384301
+          },
+          {
+            "accuracy": 0.431556,
+            "f1": 0.41634,
+            "precision": 0.416667,
+            "recall": 0.419897
+          },
+          {
+            "accuracy": 0.417812,
+            "f1": 0.405686,
+            "precision": 0.417802,
+            "recall": 0.420092
+          },
+          {
+            "accuracy": 0.390874,
+            "f1": 0.362007,
+            "precision": 0.376287,
+            "recall": 0.375206
+          },
+          {
+            "accuracy": 0.384827,
+            "f1": 0.37873,
+            "precision": 0.442746,
+            "recall": 0.421077
+          },
+          {
+            "accuracy": 0.417262,
+            "f1": 0.412219,
+            "precision": 0.415606,
+            "recall": 0.414953
+          }
+        ],
+        "main_score": 0.396108,
+        "hf_subset": "default",
+        "languages": [
+          "sin-Sinh"
+        ],
+        "mteb_version": "2.26.1"
+      }
+    ]
+  },
+  "evaluation_time": 79.72134302207269,
+  "kg_co2_emissions": null,
+  "date": 1796654681.074392,
+  "evaluation_phases": [
+    {
+      "name": "Data loading",
+      "start": 6.834976375102997e-06,
+      "end": 1.1577619960298762,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Dataset transform",
+      "start": 1.1577708210097626,
+      "end": 1.1577769899740815,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Encoding pair-classification training input 1",
+      "start": 1.2443727049976587,
+      "end": 16.533471091999672,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Encoding pair-classification training input 2",
+      "start": 16.53351468697656,
+      "end": 17.4347115510609,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Encoding pair-classification test input 1",
+      "start": 17.436926543014124,
+      "end": 72.87393094797153,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Encoding pair-classification test input 2",
+      "start": 72.87396954302676,
+      "end": 79.38277415395714,
+      "split": "test",
+      "subset": "default"
+    }
+  ]
+}

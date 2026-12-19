@@ -1,0 +1,143 @@
+{
+    "loader_kwargs": {
+        "instruction_template": "<function sarashina_instruction_template at 0x7f46377a0ca0>",
+        "apply_instruction_to_passages": true,
+        "prompts_dict": {
+            "Retrieval": {
+                "query": "\u30af\u30a8\u30ea\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u3082\u3063\u3068\u3082\u30af\u30a8\u30ea\u306b\u610f\u5473\u304c\u4f3c\u3066\u3044\u308b\u4e00\u7bc0\u3092\u63a2\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "Reranking": {
+                "query": "\u30af\u30a8\u30ea\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u3082\u3063\u3068\u3082\u30af\u30a8\u30ea\u306b\u610f\u5473\u304c\u4f3c\u3066\u3044\u308b\u4e00\u7bc0\u3092\u63a2\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "Classification": "\u4e0e\u3048\u3089\u308c\u305f\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\u3092\u9069\u5207\u306a\u30ab\u30c6\u30b4\u30ea\u306b\u5206\u985e\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+            "Clustering": "\u4e0e\u3048\u3089\u308c\u305f\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\u306e\u30c8\u30d4\u30c3\u30af\u307e\u305f\u306f\u30c6\u30fc\u30de\u3092\u7279\u5b9a\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+            "LivedoorNewsClustering.v2": "\u4e0e\u3048\u3089\u308c\u305f\u30cb\u30e5\u30fc\u30b9\u8a18\u4e8b\u306e\u30c8\u30d4\u30c3\u30af\u3092\u7279\u5b9a\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+            "MewsC16JaClustering": "\u4e0e\u3048\u3089\u308c\u305f\u30cb\u30e5\u30fc\u30b9\u8a18\u4e8b\u306e\u30c8\u30d4\u30c3\u30af\u3092\u7279\u5b9a\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+            "SIB200ClusteringS2S": "\u4e0e\u3048\u3089\u308c\u305f\u30c6\u30ad\u30b9\u30c8\u306e\u30c8\u30d4\u30c3\u30af\u3092\u7279\u5b9a\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+            "AmazonReviewsClassification": "\u4e0e\u3048\u3089\u308c\u305fAmazon\u30ec\u30d3\u30e5\u30fc\u3092\u9069\u5207\u306a\u8a55\u4fa1\u30ab\u30c6\u30b4\u30ea\u306b\u5206\u985e\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+            "AmazonCounterfactualClassification": "\u4e0e\u3048\u3089\u308c\u305fAmazon\u306e\u30ab\u30b9\u30bf\u30de\u30fc\u30ec\u30d3\u30e5\u30fc\u306e\u30c6\u30ad\u30b9\u30c8\u3092\u53cd\u4e8b\u5b9f\u304b\u53cd\u4e8b\u5b9f\u3067\u306a\u3044\u304b\u306b\u5206\u985e\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+            "MassiveIntentClassification": "\u30e6\u30fc\u30b6\u30fc\u306e\u767a\u8a71\u3092\u30af\u30a8\u30ea\u3068\u3057\u3066\u4e0e\u3048\u308b\u306e\u3067\u3001\u30e6\u30fc\u30b6\u30fc\u306e\u610f\u56f3\u3092\u898b\u3064\u3051\u3066\u304f\u3060\u3055\u3044\u3002",
+            "MassiveScenarioClassification": "\u30e6\u30fc\u30b6\u30fc\u306e\u767a\u8a71\u3092\u30af\u30a8\u30ea\u3068\u3057\u3066\u4e0e\u3048\u308b\u306e\u3067\u3001\u30e6\u30fc\u30b6\u30fc\u30b7\u30ca\u30ea\u30aa\u3092\u898b\u3064\u3051\u3066\u304f\u3060\u3055\u3044\u3002",
+            "JapaneseSentimentClassification": "\u4e0e\u3048\u3089\u308c\u305f\u30c6\u30ad\u30b9\u30c8\u306e\u611f\u60c5\u6975\u6027\u3092\u30dd\u30b8\u30c6\u30a3\u30d6(1)\u304b\u30cd\u30ac\u30c6\u30a3\u30d6\u304b(0)\u306b\u5206\u985e\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+            "SIB200Classification": "\u4e0e\u3048\u3089\u308c\u305f\u30c6\u30ad\u30b9\u30c8\u306e\u30c8\u30d4\u30c3\u30af\u3092\u7279\u5b9a\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+            "WRIMEClassification": "\u4e0e\u3048\u3089\u308c\u305f\u30c6\u30ad\u30b9\u30c8\u306e\u611f\u60c5\u6975\u6027\uff08-2:\u5f37\u3044\u30cd\u30ac\u30c6\u30a3\u30d6\u3001-1:\u30cd\u30ac\u30c6\u30a3\u30d6\u30010:\u30cb\u30e5\u30fc\u30c8\u30e9\u30eb\u30011:\u30dd\u30b8\u30c6\u30a3\u30d6\u30012:\u5f37\u3044\u30dd\u30b8\u30c6\u30a3\u30d6\uff09\u3092\u5206\u985e\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+            "JSTS": "\u30af\u30a8\u30ea\u3092\u4e0e\u3048\u308b\u306e\u3067\uff0c\u3082\u3063\u3068\u3082\u30af\u30a8\u30ea\u306b\u610f\u5473\u304c\u4f3c\u3066\u3044\u308b\u4e00\u7bc0\u3092\u63a2\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+            "JSICK": "\u30af\u30a8\u30ea\u3092\u4e0e\u3048\u308b\u306e\u3067\uff0c\u3082\u3063\u3068\u3082\u30af\u30a8\u30ea\u306b\u610f\u5473\u304c\u4f3c\u3066\u3044\u308b\u4e00\u7bc0\u3092\u63a2\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+            "JaqketRetrieval": {
+                "query": "\u8cea\u554f\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u305d\u306e\u8cea\u554f\u306b\u7b54\u3048\u308b\u306e\u306b\u5f79\u7acb\u3064Wikipedia\u306e\u6587\u7ae0\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "MrTidyRetrieval": {
+                "query": "\u8cea\u554f\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u305d\u306e\u8cea\u554f\u306b\u7b54\u3048\u308bWikipedia\u306e\u6587\u7ae0\u3092\u691c\u7d22\u3059\u308b\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "JaGovFaqsRetrieval": {
+                "query": "\u8cea\u554f\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u305d\u306e\u8cea\u554f\u306b\u7b54\u3048\u308b\u306e\u306b\u5f79\u7acb\u3064\u95a2\u9023\u6587\u66f8\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "NLPJournalTitleAbsRetrieval.V2": {
+                "query": "\u8ad6\u6587\u306e\u30bf\u30a4\u30c8\u30eb\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u30bf\u30a4\u30c8\u30eb\u306b\u5bfe\u5fdc\u3059\u308b\u8981\u7d04\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "NLPJournalTitleIntroRetrieval.V2": {
+                "query": "\u8ad6\u6587\u306e\u30bf\u30a4\u30c8\u30eb\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u30bf\u30a4\u30c8\u30eb\u306b\u5bfe\u5fdc\u3059\u308b\u8981\u7d04\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "NLPJournalAbsIntroRetrieval.V2": {
+                "query": "\u8ad6\u6587\u306e\u5e8f\u8ad6\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u5e8f\u8ad6\u306b\u5bfe\u5fdc\u3059\u308b\u5168\u6587\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "NLPJournalAbsArticleRetrieval.V2": {
+                "query": "\u8ad6\u6587\u306e\u5e8f\u8ad6\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u5e8f\u8ad6\u306b\u5bfe\u5fdc\u3059\u308b\u5168\u6587\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "JaCWIRRetrieval": {
+                "query": "\u8a18\u4e8b\u306e\u30bf\u30a4\u30c8\u30eb\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u305d\u306e\u30bf\u30a4\u30c8\u30eb\u3068\u5408\u3063\u3066\u3044\u308b\u8a18\u4e8b\u306e\u4e2d\u8eab\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "MIRACLRetrieval": {
+                "query": "\u8cea\u554f\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u305d\u306e\u8cea\u554f\u306b\u7b54\u3048\u308b\u306e\u306b\u5f79\u7acb\u3064\u95a2\u9023\u6587\u66f8\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "MintakaRetrieval": {
+                "query": "\u8cea\u554f\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u305d\u306e\u8cea\u554f\u306b\u7b54\u3048\u3089\u308c\u308b\u30c6\u30ad\u30b9\u30c8\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "MultiLongDocRetrieval": {
+                "query": "\u8cea\u554f\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u305d\u306e\u8cea\u554f\u306b\u7b54\u3048\u308b\u306e\u306b\u5f79\u7acb\u3064Wikipedia\u306e\u6587\u7ae0\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "ESCIReranking": {
+                "query": "\u30af\u30a8\u30ea\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u4e0e\u3048\u3089\u308c\u305fWeb\u691c\u7d22\u30af\u30a8\u30ea\u306b\u7b54\u3048\u308b\u95a2\u9023\u6587\u7ae0\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "JQaRAReranking": {
+                "query": "\u8cea\u554f\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u305d\u306e\u8cea\u554f\u306b\u7b54\u3048\u308b\u306e\u306b\u5f79\u7acb\u3064Wikipedia\u306e\u6587\u7ae0\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "JaCWIRReranking": {
+                "query": "\u8a18\u4e8b\u306e\u30bf\u30a4\u30c8\u30eb\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u305d\u306e\u30bf\u30a4\u30c8\u30eb\u3068\u5408\u3063\u3066\u3044\u308b\u8a18\u4e8b\u306e\u4e2d\u8eab\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "MIRACLReranking": {
+                "query": "\u8cea\u554f\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u305d\u306e\u8cea\u554f\u306b\u7b54\u3048\u308b\u306e\u306b\u5f79\u7acb\u3064\u95a2\u9023\u6587\u66f8\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            },
+            "MultiLongDocReranking": {
+                "query": "\u8cea\u554f\u3092\u4e0e\u3048\u308b\u306e\u3067\u3001\u305d\u306e\u8cea\u554f\u306b\u7b54\u3048\u308b\u306e\u306b\u5f79\u7acb\u3064Wikipedia\u306e\u6587\u7ae0\u3092\u691c\u7d22\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+                "document": "text: "
+            }
+        },
+        "max_seq_length": 8192
+    },
+    "name": "sbintuitions/sarashina-embedding-v2-1b",
+    "revision": "1f3408afaa7b617e3445d891310a9c26dd0c68a5",
+    "release_date": "2025-07-30",
+    "languages": [
+        "jpn-Jpan"
+    ],
+    "n_parameters": 1224038144,
+    "n_active_parameters_override": null,
+    "n_embedding_parameters": 183500800,
+    "memory_usage_mb": 4669.0,
+    "max_tokens": 8192.0,
+    "embed_dim": 1792,
+    "license": "https://huggingface.co/sbintuitions/sarashina-embedding-v2-1b/blob/main/LICENSE",
+    "open_weights": true,
+    "public_training_code": null,
+    "public_training_data": "https://huggingface.co/sbintuitions/sarashina-embedding-v1-1b",
+    "framework": [
+        "Sentence Transformers",
+        "PyTorch",
+        "safetensors",
+        "Transformers"
+    ],
+    "reference": "https://huggingface.co/sbintuitions/sarashina-embedding-v2-1b",
+    "similarity_fn_name": "cosine",
+    "use_instructions": true,
+    "training_datasets": [
+        "MrTidyRetrieval",
+        "NQ"
+    ],
+    "adapted_from": "sbintuitions/sarashina2.2-1b",
+    "superseded_by": null,
+    "modalities": [
+        "text"
+    ],
+    "model_type": [
+        "dense"
+    ],
+    "citation": null,
+    "contacts": [
+        "Sraym1217",
+        "akiFQC",
+        "lsz05"
+    ],
+    "experiment_kwargs": null,
+    "output_dtypes": null,
+    "extra_requirements_groups": null,
+    "loader": "InstructSentenceTransformerModel",
+    "is_cross_encoder": false
+}

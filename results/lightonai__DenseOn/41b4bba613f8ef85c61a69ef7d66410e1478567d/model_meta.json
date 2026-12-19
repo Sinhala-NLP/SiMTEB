@@ -1,0 +1,58 @@
+{
+    "loader_kwargs": {},
+    "name": "lightonai/DenseOn",
+    "revision": "41b4bba613f8ef85c61a69ef7d66410e1478567d",
+    "release_date": "2026-04-21",
+    "languages": [
+        "eng-Latn"
+    ],
+    "n_parameters": 149014272,
+    "n_active_parameters_override": null,
+    "n_embedding_parameters": 38682624,
+    "memory_usage_mb": 568.0,
+    "max_tokens": 8192.0,
+    "embed_dim": 768,
+    "license": "apache-2.0",
+    "open_weights": true,
+    "public_training_code": "https://github.com/lightonai/mdenseon-mlateon/blob/main/scripts/finetune/english_dense.py",
+    "public_training_data": "https://huggingface.co/datasets/lightonai/embeddings-fine-tuning",
+    "framework": [
+        "Sentence Transformers",
+        "PyTorch",
+        "Transformers",
+        "safetensors"
+    ],
+    "reference": "https://huggingface.co/lightonai/DenseOn",
+    "similarity_fn_name": "cosine",
+    "use_instructions": false,
+    "training_datasets": [
+        "HotpotQA",
+        "QuoraRetrieval",
+        "TRECDL2019",
+        "FEVER",
+        "SciFact",
+        "MSMARCO",
+        "CQADupstackRetrieval",
+        "DBPedia",
+        "SCIDOCS",
+        "ClimateFEVER",
+        "NQ",
+        "FiQA2018",
+        "TRECDL2020"
+    ],
+    "adapted_from": "lightonai/DenseOn-unsupervised",
+    "superseded_by": null,
+    "modalities": [
+        "text"
+    ],
+    "model_type": [
+        "dense"
+    ],
+    "citation": "@misc{sourty2026denseonlateonfullyopen,\n  title         = {DenseOn with the LateOn: Fully Open Dense and Late-Interaction Models for Multilingual, Long-Context, and Code Search},\n  author        = {Rapha\u00ebl Sourty and Antoine Chaffin and Paulo Roberto Moura Junior and Am\u00e9lie Chatelain},\n  year          = {2026},\n  eprint        = {2607.27178},\n  archivePrefix = {arXiv},\n  primaryClass  = {cs.CL},\n  url           = {https://arxiv.org/abs/2607.27178},\n}",
+    "contacts": null,
+    "experiment_kwargs": null,
+    "output_dtypes": null,
+    "extra_requirements_groups": null,
+    "loader": "SentenceTransformerEncoderWrapper",
+    "is_cross_encoder": false
+}

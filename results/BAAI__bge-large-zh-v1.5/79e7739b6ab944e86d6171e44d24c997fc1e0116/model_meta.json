@@ -1,0 +1,68 @@
+{
+    "loader_kwargs": {
+        "model_prompts": {
+            "query": "\u4e3a\u8fd9\u4e2a\u53e5\u5b50\u751f\u6210\u8868\u793a\u4ee5\u7528\u4e8e\u68c0\u7d22\u76f8\u5173\u6587\u7ae0\uff1a"
+        }
+    },
+    "name": "BAAI/bge-large-zh-v1.5",
+    "revision": "79e7739b6ab944e86d6171e44d24c997fc1e0116",
+    "release_date": "2023-09-12",
+    "languages": [
+        "zho-Hans"
+    ],
+    "n_parameters": 335000000,
+    "n_active_parameters_override": null,
+    "n_embedding_parameters": 21635072,
+    "memory_usage_mb": 1278.0,
+    "max_tokens": 512.0,
+    "embed_dim": 1024,
+    "license": "mit",
+    "open_weights": true,
+    "public_training_code": null,
+    "public_training_data": null,
+    "framework": [
+        "Sentence Transformers",
+        "PyTorch",
+        "Transformers"
+    ],
+    "reference": "https://huggingface.co/BAAI/bge-large-zh-v1.5",
+    "similarity_fn_name": "cosine",
+    "use_instructions": true,
+    "training_datasets": [
+        "DuRetrieval",
+        "Quora-PL",
+        "HotpotQA-PL",
+        "QuoraRetrieval-Fa",
+        "NanoMSMARCORetrieval",
+        "HotpotQA",
+        "Quora-PLHardNegatives",
+        "MMarcoReranking",
+        "MSMARCOHardNegatives",
+        "Ocnli",
+        "QuoraRetrieval",
+        "Cmnli",
+        "QuoraRetrievalHardNegatives",
+        "NQHardNegatives",
+        "MSMARCO",
+        "MSMARCO-PL",
+        "HotpotQAHardNegatives",
+        "NQ",
+        "T2Retrieval",
+        "CMedQAv2-reranking"
+    ],
+    "adapted_from": null,
+    "superseded_by": null,
+    "modalities": [
+        "text"
+    ],
+    "model_type": [
+        "dense"
+    ],
+    "citation": "@misc{xiao2024cpackpackedresourcesgeneral,\n  archiveprefix = {arXiv},\n  author = {Shitao Xiao and Zheng Liu and Peitian Zhang and Niklas Muennighoff and Defu Lian and Jian-Yun Nie},\n  eprint = {2309.07597},\n  primaryclass = {cs.CL},\n  title = {C-Pack: Packed Resources For General Chinese Embeddings},\n  url = {https://arxiv.org/abs/2309.07597},\n  year = {2024},\n}\n",
+    "contacts": null,
+    "experiment_kwargs": null,
+    "output_dtypes": null,
+    "extra_requirements_groups": null,
+    "loader": "SentenceTransformerEncoderWrapper",
+    "is_cross_encoder": false
+}

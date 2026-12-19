@@ -1,0 +1,62 @@
+{
+  "dataset_revision": "main",
+  "task_name": "PaliSinhalaBitextMining",
+  "mteb_version": "2.26.1",
+  "scores": {
+    "test": [
+      {
+        "precision": 0.202325,
+        "recall": 0.261044,
+        "f1": 0.215369,
+        "accuracy": 0.261044,
+        "main_score": 0.215369,
+        "hf_subset": "default",
+        "languages": [
+          "pli-Sinh",
+          "sin-Sinh"
+        ],
+        "mteb_version": "2.26.1"
+      }
+    ]
+  },
+  "evaluation_time": 49.71443140390329,
+  "kg_co2_emissions": null,
+  "date": 1796648648.497384,
+  "evaluation_phases": [
+    {
+      "name": "Data loading",
+      "start": 5.089910700917244e-06,
+      "end": 0.977735414984636,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Dataset transform",
+      "start": 0.9777444419451058,
+      "end": 0.9777461329940706,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Encoding",
+      "start": 1.1224108769092709,
+      "end": 29.580420057987794,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Encoding",
+      "start": 29.689301967970096,
+      "end": 49.66999978199601,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Scoring",
+      "start": 49.67043602000922,
+      "end": 49.68485666194465,
+      "split": "test",
+      "subset": "default"
+    }
+  ]
+}

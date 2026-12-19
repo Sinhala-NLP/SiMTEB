@@ -1,0 +1,53 @@
+{
+    "loader_kwargs": {},
+    "name": "opensearch-project/opensearch-neural-sparse-encoding-doc-v3-distill",
+    "revision": "babf71f3c48695e2e53a978208e8aba48335e3c0",
+    "release_date": "2025-03-28",
+    "languages": [
+        "eng-Latn"
+    ],
+    "n_parameters": 66362880,
+    "n_active_parameters_override": null,
+    "n_embedding_parameters": 23440896,
+    "memory_usage_mb": 267.0,
+    "max_tokens": 512.0,
+    "embed_dim": 30522,
+    "license": "apache-2.0",
+    "open_weights": true,
+    "public_training_code": "https://github.com/zhichao-aws/opensearch-sparse-model-tuning-sample",
+    "public_training_data": true,
+    "framework": [
+        "Sentence Transformers",
+        "PyTorch",
+        "safetensors",
+        "Transformers"
+    ],
+    "reference": "https://huggingface.co/opensearch-project/opensearch-neural-sparse-encoding-doc-v3-distill",
+    "similarity_fn_name": "dot",
+    "use_instructions": true,
+    "training_datasets": [
+        "MSMARCO",
+        "FEVER",
+        "SCIFACT",
+        "HotpotQA",
+        "NFCORPUS",
+        "FIQA"
+    ],
+    "adapted_from": null,
+    "superseded_by": null,
+    "modalities": [
+        "text"
+    ],
+    "model_type": [
+        "sparse"
+    ],
+    "citation": null,
+    "contacts": null,
+    "experiment_kwargs": null,
+    "output_dtypes": null,
+    "extra_requirements_groups": [
+        "sparse-encoder"
+    ],
+    "loader": "SparseEncoderWrapper",
+    "is_cross_encoder": false
+}
