@@ -14,7 +14,7 @@
 # Run from the project directory, or from the SLURM submission directory.
 cd "${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 
-MODELS_FILE="$PWD/models_open_weight.txt"
+MODELS_FILE="$PWD/mmteb_models_from_leaderboard.txt"
 MAX_CONCURRENT=4
 
 if [[ ! -f "$MODELS_FILE" ]]; then
