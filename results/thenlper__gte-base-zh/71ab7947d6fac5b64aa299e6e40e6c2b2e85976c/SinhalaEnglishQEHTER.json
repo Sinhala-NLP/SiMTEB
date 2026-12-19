@@ -1,0 +1,153 @@
+{
+  "dataset_revision": "main",
+  "task_name": "SinhalaEnglishQEHTER",
+  "mteb_version": "2.26.1",
+  "scores": {
+    "test": [
+      {
+        "pearson": 0.289461,
+        "spearman": 0.259962,
+        "mae": 0.183233,
+        "mse": 0.053493,
+        "rmse": 0.231279,
+        "r2": 0.04729,
+        "scores_per_experiment": [
+          {
+            "pearson": 0.297686,
+            "spearman": 0.260789,
+            "mae": 0.181199,
+            "mse": 0.052874,
+            "rmse": 0.229943,
+            "r2": 0.058322
+          },
+          {
+            "pearson": 0.303988,
+            "spearman": 0.278684,
+            "mae": 0.181377,
+            "mse": 0.052747,
+            "rmse": 0.229667,
+            "r2": 0.060582
+          },
+          {
+            "pearson": 0.288599,
+            "spearman": 0.260262,
+            "mae": 0.182779,
+            "mse": 0.053424,
+            "rmse": 0.231137,
+            "r2": 0.048522
+          },
+          {
+            "pearson": 0.28541,
+            "spearman": 0.254979,
+            "mae": 0.183438,
+            "mse": 0.053859,
+            "rmse": 0.232075,
+            "r2": 0.040783
+          },
+          {
+            "pearson": 0.284051,
+            "spearman": 0.258205,
+            "mae": 0.18321,
+            "mse": 0.053487,
+            "rmse": 0.231273,
+            "r2": 0.047397
+          },
+          {
+            "pearson": 0.25597,
+            "spearman": 0.217035,
+            "mae": 0.186023,
+            "mse": 0.054785,
+            "rmse": 0.234062,
+            "r2": 0.024284
+          },
+          {
+            "pearson": 0.314819,
+            "spearman": 0.292106,
+            "mae": 0.181703,
+            "mse": 0.052495,
+            "rmse": 0.229117,
+            "r2": 0.065073
+          },
+          {
+            "pearson": 0.289016,
+            "spearman": 0.266797,
+            "mae": 0.183705,
+            "mse": 0.053742,
+            "rmse": 0.231822,
+            "r2": 0.042868
+          },
+          {
+            "pearson": 0.315596,
+            "spearman": 0.286911,
+            "mae": 0.181178,
+            "mse": 0.052526,
+            "rmse": 0.229184,
+            "r2": 0.064526
+          },
+          {
+            "pearson": 0.259479,
+            "spearman": 0.223852,
+            "mae": 0.187723,
+            "mse": 0.054995,
+            "rmse": 0.23451,
+            "r2": 0.020547
+          }
+        ],
+        "main_score": 0.289461,
+        "hf_subset": "default",
+        "languages": [
+          "sin-Sinh",
+          "eng-Latn"
+        ],
+        "mteb_version": "2.26.1"
+      }
+    ]
+  },
+  "evaluation_time": 16.33130183198955,
+  "kg_co2_emissions": null,
+  "date": 1796679097.348243,
+  "evaluation_phases": [
+    {
+      "name": "Data loading",
+      "start": 8.962000720202923e-06,
+      "end": 1.1591935609467328,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Dataset transform",
+      "start": 1.1592030529864132,
+      "end": 1.159210731042549,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Encoding pair-regression training input 1",
+      "start": 1.2763081579469144,
+      "end": 7.600422156043351,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Encoding pair-regression training input 2",
+      "start": 7.60046022804454,
+      "end": 13.831016478943639,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Encoding pair-regression test input 1",
+      "start": 13.92216210195329,
+      "end": 14.843877970939502,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Encoding pair-regression test input 2",
+      "start": 14.84389498399105,
+      "end": 15.74606228095945,
+      "split": "test",
+      "subset": "default"
+    }
+  ]
+}

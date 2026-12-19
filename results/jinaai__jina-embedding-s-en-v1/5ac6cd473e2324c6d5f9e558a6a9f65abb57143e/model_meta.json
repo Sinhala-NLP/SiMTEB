@@ -1,0 +1,67 @@
+{
+    "loader_kwargs": {},
+    "name": "jinaai/jina-embedding-s-en-v1",
+    "revision": "5ac6cd473e2324c6d5f9e558a6a9f65abb57143e",
+    "release_date": "2023-07-07",
+    "languages": [
+        "eng-Latn"
+    ],
+    "n_parameters": 35330816,
+    "n_active_parameters_override": null,
+    "n_embedding_parameters": 16449536,
+    "memory_usage_mb": 134.0,
+    "max_tokens": 512.0,
+    "embed_dim": 512,
+    "license": "apache-2.0",
+    "open_weights": true,
+    "public_training_code": null,
+    "public_training_data": null,
+    "framework": [
+        "Sentence Transformers",
+        "PyTorch"
+    ],
+    "reference": "https://huggingface.co/jinaai/jina-embedding-s-en-v1",
+    "similarity_fn_name": "cosine",
+    "use_instructions": false,
+    "training_datasets": [
+        "PAQ",
+        "QuoraQA",
+        "ELI5",
+        "TweetQA",
+        "SimpleWikipedia",
+        "StackExchange",
+        "WikiHow",
+        "S2ORC",
+        "SNLI",
+        "Tmdb",
+        "TrivialQA",
+        "GooAQ",
+        "MsCocoCaptions",
+        "AmazonQA",
+        "WikiAnswers",
+        "NegationDataset",
+        "Specter",
+        "YahooAnswers",
+        "Xmarket",
+        "Flickr30k",
+        "SentenceCompression",
+        "ESCI",
+        "MSMARCO",
+        "Squad2"
+    ],
+    "adapted_from": "google-t5/t5-small",
+    "superseded_by": "jinaai/jina-embeddings-v2-small-en",
+    "modalities": [
+        "text"
+    ],
+    "model_type": [
+        "dense"
+    ],
+    "citation": "@misc{g\u00fcnther2023jina,\n      title={Jina Embeddings: A Novel Set of High-Performance Sentence Embedding Models},\n      author={Michael G\u00fcnther and Louis Milliken and Jonathan Geuter and Georgios Mastrapas and Bo Wang and Han Xiao},\n      year={2023},\n      eprint={2307.11224},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL}\n}",
+    "contacts": null,
+    "experiment_kwargs": null,
+    "output_dtypes": null,
+    "extra_requirements_groups": null,
+    "loader": "SentenceTransformerEncoderWrapper",
+    "is_cross_encoder": false
+}

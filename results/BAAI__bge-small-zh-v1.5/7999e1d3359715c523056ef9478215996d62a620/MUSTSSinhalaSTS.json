@@ -1,0 +1,65 @@
+{
+  "dataset_revision": "main",
+  "task_name": "MUSTSSinhalaSTS",
+  "mteb_version": "2.26.1",
+  "scores": {
+    "test": [
+      {
+        "pearson": -0.109102,
+        "spearman": -0.142453,
+        "cosine_pearson": -0.109102,
+        "cosine_spearman": -0.144081,
+        "manhattan_pearson": -0.095497,
+        "manhattan_spearman": -0.149254,
+        "euclidean_pearson": -0.09988,
+        "euclidean_spearman": -0.14849,
+        "main_score": -0.142453,
+        "hf_subset": "default",
+        "languages": [
+          "sin-Sinh"
+        ],
+        "mteb_version": "2.26.1"
+      }
+    ]
+  },
+  "evaluation_time": 1.253197019919753,
+  "kg_co2_emissions": null,
+  "date": 1796676182.181389,
+  "evaluation_phases": [
+    {
+      "name": "Data loading",
+      "start": 7.251044735312462e-06,
+      "end": 1.1393082530703396,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Dataset transform",
+      "start": 1.1393186890054494,
+      "end": 1.1393203620100394,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Encoding samples 1",
+      "start": 1.142444596043788,
+      "end": 1.192042609094642,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Encoding samples 2",
+      "start": 1.1920610020169988,
+      "end": 1.2396805370226502,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Scoring",
+      "start": 1.239693956100382,
+      "end": 1.2421929360134527,
+      "split": "test",
+      "subset": "default"
+    }
+  ]
+}

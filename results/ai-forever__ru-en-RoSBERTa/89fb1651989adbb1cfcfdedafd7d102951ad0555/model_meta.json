@@ -1,0 +1,73 @@
+{
+    "loader_kwargs": {
+        "model_prompts": {
+            "Classification": "classification: ",
+            "MultilabelClassification": "classification: ",
+            "Clustering": "clustering: ",
+            "PairClassification": "classification: ",
+            "Reranking": "classification: ",
+            "Reranking-query": "search_query: ",
+            "Reranking-document": "search_document: ",
+            "STS": "classification: ",
+            "Summarization": "classification: ",
+            "query": "search_query: ",
+            "document": "search_document: ",
+            "HeadlineClassification": "clustering: ",
+            "InappropriatenessClassification": "clustering: ",
+            "MassiveScenarioClassification": "clustering: ",
+            "RuSciBenchGRNTIClassification": "clustering: ",
+            "RuSciBenchOECDClassification": "clustering: ",
+            "SensitiveTopicsClassification": "clustering: ",
+            "STS22": "clustering: "
+        }
+    },
+    "name": "ai-forever/ru-en-RoSBERTa",
+    "revision": "89fb1651989adbb1cfcfdedafd7d102951ad0555",
+    "release_date": "2024-07-29",
+    "languages": [
+        "rus-Cyrl"
+    ],
+    "n_parameters": 404000000,
+    "n_active_parameters_override": null,
+    "n_embedding_parameters": 100869120,
+    "memory_usage_mb": 1540.0,
+    "max_tokens": 512.0,
+    "embed_dim": 1024,
+    "license": "mit",
+    "open_weights": true,
+    "public_training_code": null,
+    "public_training_data": null,
+    "framework": [
+        "Sentence Transformers",
+        "PyTorch",
+        "safetensors",
+        "Transformers"
+    ],
+    "reference": "https://huggingface.co/ai-forever/ru-en-RoSBERTa",
+    "similarity_fn_name": "cosine",
+    "use_instructions": true,
+    "training_datasets": [
+        "MrTidyRetrieval",
+        "XNLI",
+        "MIRACLRetrievalHardNegatives",
+        "LanguageClassification",
+        "MIRACLReranking",
+        "XNLIV2",
+        "MIRACLRetrieval"
+    ],
+    "adapted_from": "ai-forever/ruRoberta-large",
+    "superseded_by": null,
+    "modalities": [
+        "text"
+    ],
+    "model_type": [
+        "dense"
+    ],
+    "citation": "@misc{snegirev2024russianfocusedembeddersexplorationrumteb,\n      title={The Russian-focused embedders' exploration: ruMTEB benchmark and Russian embedding model design},\n      author={Artem Snegirev and Maria Tikhonova and Anna Maksimova and Alena Fenogenova and Alexander Abramov},\n      year={2024},\n      eprint={2408.12503},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/2408.12503},\n    }\n    ",
+    "contacts": null,
+    "experiment_kwargs": null,
+    "output_dtypes": null,
+    "extra_requirements_groups": null,
+    "loader": "SentenceTransformerEncoderWrapper",
+    "is_cross_encoder": false
+}

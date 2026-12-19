@@ -1,0 +1,55 @@
+{
+    "loader_kwargs": {},
+    "name": "sentence-transformers/gtr-t5-large",
+    "revision": "a2c8ac47f998531948d4cbe32a0b577a7037a5e3",
+    "release_date": "2022-02-09",
+    "languages": [
+        "eng-Latn"
+    ],
+    "n_parameters": 335726080,
+    "n_active_parameters_override": null,
+    "n_embedding_parameters": 32899072,
+    "memory_usage_mb": 639.0,
+    "max_tokens": 512.0,
+    "embed_dim": 768,
+    "license": "apache-2.0",
+    "open_weights": true,
+    "public_training_code": null,
+    "public_training_data": null,
+    "framework": [
+        "Sentence Transformers",
+        "PyTorch",
+        "safetensors"
+    ],
+    "reference": "https://huggingface.co/sentence-transformers/gtr-t5-large",
+    "similarity_fn_name": "cosine",
+    "use_instructions": false,
+    "training_datasets": [
+        "NQ",
+        "mMARCO-NL",
+        "MSMARCO",
+        "NQ-PL",
+        "NQ-NL",
+        "NQHardNegatives",
+        "NanoNQRetrieval",
+        "Community QA",
+        "MSMARCOHardNegatives",
+        "NanoMSMARCORetrieval",
+        "MSMARCO-PL"
+    ],
+    "adapted_from": null,
+    "superseded_by": null,
+    "modalities": [
+        "text"
+    ],
+    "model_type": [
+        "dense"
+    ],
+    "citation": "\n@misc{ni2021largedualencodersgeneralizable,\n      title={Large Dual Encoders Are Generalizable Retrievers},\n      author={Jianmo Ni and Chen Qu and Jing Lu and Zhuyun Dai and Gustavo Hern\u00e1ndez \u00c1brego and Ji Ma and Vincent Y. Zhao and Yi Luan and Keith B. Hall and Ming-Wei Chang and Yinfei Yang},\n      year={2021},\n      eprint={2112.07899},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2112.07899},\n}\n",
+    "contacts": null,
+    "experiment_kwargs": null,
+    "output_dtypes": "float16",
+    "extra_requirements_groups": null,
+    "loader": "SentenceTransformerEncoderWrapper",
+    "is_cross_encoder": false
+}

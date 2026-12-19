@@ -1,0 +1,52 @@
+{
+    "loader_kwargs": {},
+    "name": "dunzhang/stella-mrl-large-zh-v3.5-1792d",
+    "revision": "17bb1c32a93a8fc5f6fc9e91d5ea86da99983cfe",
+    "release_date": "2024-02-27",
+    "languages": [
+        "zho-Hans"
+    ],
+    "n_parameters": 326000000,
+    "n_active_parameters_override": null,
+    "n_embedding_parameters": 21635072,
+    "memory_usage_mb": 1242.0,
+    "max_tokens": 512.0,
+    "embed_dim": 1792,
+    "license": "mit",
+    "open_weights": true,
+    "public_training_code": null,
+    "public_training_data": null,
+    "framework": [
+        "Sentence Transformers",
+        "PyTorch",
+        "safetensors"
+    ],
+    "reference": "https://huggingface.co/dunzhang/stella-large-zh-v3-1792d",
+    "similarity_fn_name": "cosine",
+    "use_instructions": false,
+    "training_datasets": [
+        "LCQMC",
+        "STS-B",
+        "AFQMC",
+        "DuRetrieval",
+        "BQ",
+        "Ocnli",
+        "Cmnli",
+        "PAWSX"
+    ],
+    "adapted_from": "dunzhang/stella-large-zh-v3-1792d",
+    "superseded_by": null,
+    "modalities": [
+        "text"
+    ],
+    "model_type": [
+        "dense"
+    ],
+    "citation": null,
+    "contacts": null,
+    "experiment_kwargs": null,
+    "output_dtypes": null,
+    "extra_requirements_groups": null,
+    "loader": "SentenceTransformerEncoderWrapper",
+    "is_cross_encoder": false
+}

@@ -1,0 +1,78 @@
+{
+    "loader_kwargs": {
+        "model_prompts": {
+            "query": "query: ",
+            "document": "passage: "
+        }
+    },
+    "name": "manveertamber/cadet-embed-base-v1",
+    "revision": "8056d118be37a566f20972a5f35cda815f6bc47e",
+    "release_date": "2025-05-11",
+    "languages": [
+        "eng-Latn"
+    ],
+    "n_parameters": 109000000,
+    "n_active_parameters_override": null,
+    "n_embedding_parameters": 23440896,
+    "memory_usage_mb": 418.0,
+    "max_tokens": 512.0,
+    "embed_dim": 768,
+    "license": "apache-2.0",
+    "open_weights": true,
+    "public_training_code": "https://github.com/manveertamber/cadet-dense-retrieval",
+    "public_training_data": "https://github.com/manveertamber/cadet-dense-retrieval",
+    "framework": [
+        "Sentence Transformers",
+        "PyTorch",
+        "safetensors"
+    ],
+    "reference": "https://huggingface.co/manveertamber/cadet-embed-base-v1",
+    "similarity_fn_name": "cosine",
+    "use_instructions": true,
+    "training_datasets": [
+        "NanoMSMARCORetrieval",
+        "MIRACLRetrieval",
+        "MIRACLRetrievalHardNegatives",
+        "T2Retrieval",
+        "LeCaRDv2",
+        "MIRACLReranking",
+        "DuRetrieval",
+        "FEVER",
+        "NQHardNegatives",
+        "MMarcoReranking",
+        "MrTidyRetrieval",
+        "HotpotQAHardNegatives",
+        "NQ-PL",
+        "CMedQAv1-reranking",
+        "DBPedia",
+        "HotpotQA-NL",
+        "ArguAna",
+        "NQ-NL",
+        "NQ",
+        "MSMARCOHardNegatives",
+        "MSMARCO-PL",
+        "T2Reranking",
+        "CMedQAv2-reranking",
+        "CodeSearchNet",
+        "HotpotQA-PL",
+        "mMARCO-NL",
+        "HotpotQA",
+        "NanoNQRetrieval",
+        "MSMARCO"
+    ],
+    "adapted_from": "intfloat/e5-base-unsupervised",
+    "superseded_by": null,
+    "modalities": [
+        "text"
+    ],
+    "model_type": [
+        "dense"
+    ],
+    "citation": "@article{tamber2025conventionalcontrastivelearningfalls,\n    title={Conventional Contrastive Learning Often Falls Short: Improving Dense Retrieval with Cross-Encoder Listwise Distillation and Synthetic Data},\n    author={Manveer Singh Tamber and Suleman Kazi and Vivek Sourabh and Jimmy Lin},\n    journal={arXiv:2505.19274},\n    year={2025}\n}",
+    "contacts": null,
+    "experiment_kwargs": null,
+    "output_dtypes": null,
+    "extra_requirements_groups": null,
+    "loader": "SentenceTransformerEncoderWrapper",
+    "is_cross_encoder": false
+}

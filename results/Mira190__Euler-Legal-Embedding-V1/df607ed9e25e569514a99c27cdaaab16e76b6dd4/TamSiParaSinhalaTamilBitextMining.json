@@ -1,0 +1,62 @@
+{
+  "dataset_revision": "main",
+  "task_name": "TamSiParaSinhalaTamilBitextMining",
+  "mteb_version": "2.26.1",
+  "scores": {
+    "test": [
+      {
+        "precision": 0.957,
+        "recall": 0.97,
+        "f1": 0.961119,
+        "accuracy": 0.97,
+        "main_score": 0.961119,
+        "hf_subset": "default",
+        "languages": [
+          "sin-Sinh",
+          "tam-Taml"
+        ],
+        "mteb_version": "2.26.1"
+      }
+    ]
+  },
+  "evaluation_time": 13.54906459711492,
+  "kg_co2_emissions": null,
+  "date": 1796606241.377376,
+  "evaluation_phases": [
+    {
+      "name": "Data loading",
+      "start": 5.358015187084675e-06,
+      "end": 2.2940009210724384,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Dataset transform",
+      "start": 2.2940089110052213,
+      "end": 2.294012572034262,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Encoding",
+      "start": 2.386532686999999,
+      "end": 8.130452845012769,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Encoding",
+      "start": 8.207247755024582,
+      "end": 13.483813725993969,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Scoring",
+      "start": 13.484071564977057,
+      "end": 13.52205170399975,
+      "split": "test",
+      "subset": "default"
+    }
+  ]
+}

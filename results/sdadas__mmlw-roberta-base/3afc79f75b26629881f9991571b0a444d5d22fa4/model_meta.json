@@ -1,0 +1,46 @@
+{
+    "loader_kwargs": {},
+    "name": "sdadas/mmlw-roberta-base",
+    "revision": "3afc79f75b26629881f9991571b0a444d5d22fa4",
+    "release_date": "2023-11-17",
+    "languages": [
+        "pol-Latn"
+    ],
+    "n_parameters": 124442880,
+    "n_active_parameters_override": null,
+    "n_embedding_parameters": 38400768,
+    "memory_usage_mb": 475.0,
+    "max_tokens": 514.0,
+    "embed_dim": 768,
+    "license": "apache-2.0",
+    "open_weights": true,
+    "public_training_code": null,
+    "public_training_data": null,
+    "framework": [
+        "PyTorch",
+        "Sentence Transformers",
+        "safetensors",
+        "Transformers"
+    ],
+    "reference": "https://huggingface.co/sdadas/mmlw-roberta-base",
+    "similarity_fn_name": "cosine",
+    "use_instructions": null,
+    "training_datasets": [
+        "MSMARCO"
+    ],
+    "adapted_from": "sdadas/polish-roberta-base-v2",
+    "superseded_by": null,
+    "modalities": [
+        "text"
+    ],
+    "model_type": [
+        "dense"
+    ],
+    "citation": "@article{dadas2024pirb,\n  title={{PIRB}: A Comprehensive Benchmark of Polish Dense and Hybrid Text Retrieval Methods},\n  author={S\u0142awomir Dadas and Micha\u0142 Pere\u0142kiewicz and Rafa\u0142 Po\u015bwiata},\n  year={2024},\n  eprint={2402.13350},\n  archivePrefix={arXiv},\n  primaryClass={cs.CL}\n}",
+    "contacts": null,
+    "experiment_kwargs": null,
+    "output_dtypes": null,
+    "extra_requirements_groups": null,
+    "loader": "SentenceTransformerEncoderWrapper",
+    "is_cross_encoder": false
+}

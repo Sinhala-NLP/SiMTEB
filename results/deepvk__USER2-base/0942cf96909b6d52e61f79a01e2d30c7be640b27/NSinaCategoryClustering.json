@@ -1,0 +1,82 @@
+{
+  "dataset_revision": "main",
+  "task_name": "NSinaCategoryClustering",
+  "mteb_version": "2.26.1",
+  "scores": {
+    "test": [
+      {
+        "v_measures": {
+          "Level 0": [
+            0.033789,
+            0.019661,
+            0.033175,
+            0.031313,
+            0.024497,
+            0.032925,
+            0.036378,
+            0.03336,
+            0.035988,
+            0.042033
+          ]
+        },
+        "v_measure": 0.032312,
+        "v_measure_std": 0.005925,
+        "ami_scores": {
+          "Level 0": [
+            0.033591,
+            0.01946,
+            0.032981,
+            0.03112,
+            0.024302,
+            0.032724,
+            0.036187,
+            0.033162,
+            0.035795,
+            0.04184
+          ]
+        },
+        "ami": 0.032116,
+        "ami_std": 0.005927,
+        "main_score": 0.032312,
+        "hf_subset": "default",
+        "languages": [
+          "sin-Sinh"
+        ],
+        "mteb_version": "2.26.1"
+      }
+    ]
+  },
+  "evaluation_time": 273.34121359698474,
+  "kg_co2_emissions": null,
+  "date": 1796649315.015864,
+  "evaluation_phases": [
+    {
+      "name": "Data loading",
+      "start": 5.735899321734905e-06,
+      "end": 1.1169735089642927,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Dataset transform",
+      "start": 1.1169820219511166,
+      "end": 1.1169838109053671,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Encoding",
+      "start": 1.1179112019017339,
+      "end": 270.9108505429467,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Scoring",
+      "start": 270.9827950979816,
+      "end": 273.3174356339732,
+      "split": "test",
+      "subset": "default"
+    }
+  ]
+}

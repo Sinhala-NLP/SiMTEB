@@ -1,0 +1,193 @@
+{
+  "dataset_revision": "main",
+  "task_name": "SinhalaEntityTypeClassification",
+  "mteb_version": "2.26.1",
+  "scores": {
+    "test": [
+      {
+        "scores_per_experiment": [
+          {
+            "accuracy": 0.161832,
+            "lrap": 0.572646,
+            "f1": 0.579708,
+            "hamming": 0.396947
+          },
+          {
+            "accuracy": 0.180153,
+            "lrap": 0.637405,
+            "f1": 0.518677,
+            "hamming": 0.439695
+          },
+          {
+            "accuracy": 0.164885,
+            "lrap": 0.627863,
+            "f1": 0.48275,
+            "hamming": 0.359033
+          },
+          {
+            "accuracy": 0.221374,
+            "lrap": 0.662977,
+            "f1": 0.444007,
+            "hamming": 0.401272
+          },
+          {
+            "accuracy": 0.108397,
+            "lrap": 0.586641,
+            "f1": 0.559104,
+            "hamming": 0.430534
+          },
+          {
+            "accuracy": 0.164885,
+            "lrap": 0.616667,
+            "f1": 0.58521,
+            "hamming": 0.450127
+          },
+          {
+            "accuracy": 0.264122,
+            "lrap": 0.628117,
+            "f1": 0.664208,
+            "hamming": 0.544529
+          },
+          {
+            "accuracy": 0.261069,
+            "lrap": 0.670738,
+            "f1": 0.551946,
+            "hamming": 0.475318
+          },
+          {
+            "accuracy": 0.210687,
+            "lrap": 0.610051,
+            "f1": 0.598115,
+            "hamming": 0.446056
+          },
+          {
+            "accuracy": 0.163359,
+            "lrap": 0.616285,
+            "f1": 0.507306,
+            "hamming": 0.368193
+          }
+        ],
+        "accuracy": 0.190076,
+        "lrap": 0.622939,
+        "f1": 0.549103,
+        "hamming": 0.43117,
+        "main_score": 0.549103,
+        "hf_subset": "default",
+        "languages": [
+          "sin-Sinh"
+        ],
+        "mteb_version": "2.26.1"
+      }
+    ]
+  },
+  "evaluation_time": 5.947437968919985,
+  "kg_co2_emissions": null,
+  "date": 1796631502.898873,
+  "evaluation_phases": [
+    {
+      "name": "Data loading",
+      "start": 0.00011929695028811693,
+      "end": 0.9360911899711937,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Dataset transform",
+      "start": 0.9361246180487797,
+      "end": 0.9361301290336996,
+      "split": "",
+      "subset": ""
+    },
+    {
+      "name": "Encoding training samples",
+      "start": 3.7903337769676,
+      "end": 3.995961786946282,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Encoding test samples",
+      "start": 4.068504443974234,
+      "end": 4.852541010943241,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Running experiment (0/10)",
+      "start": 4.861466762027703,
+      "end": 4.968911946984008,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Running experiment (1/10)",
+      "start": 4.968947021989152,
+      "end": 5.075235600001179,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Running experiment (2/10)",
+      "start": 5.075250989990309,
+      "end": 5.182057079975493,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Running experiment (3/10)",
+      "start": 5.182076217024587,
+      "end": 5.288061870029196,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Running experiment (4/10)",
+      "start": 5.288085491978563,
+      "end": 5.395479336963035,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Running experiment (5/10)",
+      "start": 5.395503639942035,
+      "end": 5.501412534969859,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Running experiment (6/10)",
+      "start": 5.5014314849395305,
+      "end": 5.607522450038232,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Running experiment (7/10)",
+      "start": 5.607537084026262,
+      "end": 5.714807851938531,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Running experiment (8/10)",
+      "start": 5.714834013953805,
+      "end": 5.82243792898953,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Running experiment (9/10)",
+      "start": 5.822467062040232,
+      "end": 5.930117927026004,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Scoring",
+      "start": 4.861457737046294,
+      "end": 5.930123165016994,
+      "split": "test",
+      "subset": "default"
+    }
+  ]
+}
