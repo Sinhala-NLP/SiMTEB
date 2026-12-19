@@ -84,6 +84,7 @@ nvidia-smi
 python -u evaluate.py \
     --model "$MODEL" \
     --batch-size 8 \
+    --task SinhalaHeadlinePrediction \
     --cache-folder "$HF_HUB_CACHE"
 
 echo "Completed: $MODEL"
