@@ -1,20 +1,17 @@
 import mteb
 
-from mteb.abstasks import AbsTaskPairClassification
-from mteb.types import PromptType
+from .supervised import AbsTaskSupervisedPairClassification
 
 
-class SinhalaHeadlinePrediction(
-    AbsTaskPairClassification
-):
+class SinhalaHeadlinePrediction(AbsTaskSupervisedPairClassification):
 
     metadata = mteb.TaskMetadata(
         name="SinhalaHeadlinePrediction",
 
         description=(
-            "Pair classification task for determining "
-            "whether a candidate Sinhala news headline "
-            "corresponds to a Sinhala news article."
+            "Few-shot supervised pair classification of Sinhala news "
+            "articles and candidate headlines, predicting whether "
+            "each headline corresponds to its article."
         ),
 
         reference=(
@@ -46,7 +43,7 @@ class SinhalaHeadlinePrediction(
             "sin-Sinh",
         ],
 
-        main_score="max_ap",
+        main_score="f1",
 
         date=(
             "2024-01-01",
@@ -69,16 +66,15 @@ class SinhalaHeadlinePrediction(
         bibtex_citation="",
     )
 
-    input1_column_name = "sentence1"
-    input2_column_name = "sentence2"
-    label_column_name = "labels"
-
-    # IMPORTANT:
-    # These must be PromptType enum values,
-    # not the strings "document" and "query".
+    # Use the same supervised pair-classification evaluator as
+    # SinhalaContextualSentiment: frozen embeddings of both texts,
+    # [u, v, |u-v|, u*v] pair features, logistic regression,
+    # 8 examples per class, 10 experiments, macro-F1.
     #
-    # sentence1 = full article
-    # sentence2 = candidate headline
-
-    input1_prompt_type = PromptType.document
-    input2_prompt_type = PromptType.query
+    # The headline dataset uses "labels" (plural); the contextual
+    # sentiment dataset uses "label" (singular).
+    sentence1_column_name = "sentence1"
+    sentence2_column_name = "sentence2"
+    label_column_name = "labels"
+    samples_per_label = 8
+    n_experiments = 10
