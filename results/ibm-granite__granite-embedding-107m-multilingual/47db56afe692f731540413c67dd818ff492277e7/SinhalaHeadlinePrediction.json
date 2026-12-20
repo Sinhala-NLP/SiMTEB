@@ -5,37 +5,73 @@
   "scores": {
     "test": [
       {
-        "similarity_accuracy": 0.712252,
-        "similarity_f1": 0.512304,
-        "similarity_precision": 0.397915,
-        "similarity_recall": 0.718995,
-        "similarity_ap": 0.495597,
-        "cosine_accuracy": 0.712252,
-        "cosine_f1": 0.512304,
-        "cosine_precision": 0.397915,
-        "cosine_recall": 0.718995,
-        "cosine_ap": 0.495597,
-        "manhattan_accuracy": 0.713269,
-        "manhattan_f1": 0.523757,
-        "manhattan_precision": 0.404092,
-        "manhattan_recall": 0.744113,
-        "manhattan_ap": 0.496954,
-        "euclidean_accuracy": 0.712252,
-        "euclidean_f1": 0.513699,
-        "euclidean_precision": 0.403587,
-        "euclidean_recall": 0.706436,
-        "euclidean_ap": 0.495796,
-        "dot_accuracy": 0.712252,
-        "dot_f1": 0.511706,
-        "dot_precision": 0.396716,
-        "dot_recall": 0.720565,
-        "dot_ap": 0.494177,
-        "max_accuracy": 0.713269,
-        "max_f1": 0.523757,
-        "max_precision": 0.404092,
-        "max_recall": 0.744113,
-        "max_ap": 0.496954,
-        "main_score": 0.496954,
+        "accuracy": 0.522979,
+        "f1": 0.502419,
+        "precision": 0.516491,
+        "recall": 0.518506,
+        "scores_per_experiment": [
+          {
+            "accuracy": 0.499237,
+            "f1": 0.466394,
+            "precision": 0.473341,
+            "recall": 0.470193
+          },
+          {
+            "accuracy": 0.493137,
+            "f1": 0.468924,
+            "precision": 0.47986,
+            "recall": 0.477134
+          },
+          {
+            "accuracy": 0.517539,
+            "f1": 0.496291,
+            "precision": 0.507265,
+            "recall": 0.508267
+          },
+          {
+            "accuracy": 0.512456,
+            "f1": 0.489165,
+            "precision": 0.499287,
+            "recall": 0.49919
+          },
+          {
+            "accuracy": 0.520081,
+            "f1": 0.513833,
+            "precision": 0.542878,
+            "recall": 0.548182
+          },
+          {
+            "accuracy": 0.510422,
+            "f1": 0.504446,
+            "precision": 0.534402,
+            "recall": 0.538585
+          },
+          {
+            "accuracy": 0.537367,
+            "f1": 0.528144,
+            "precision": 0.55044,
+            "recall": 0.557283
+          },
+          {
+            "accuracy": 0.568887,
+            "f1": 0.52891,
+            "precision": 0.529904,
+            "recall": 0.532331
+          },
+          {
+            "accuracy": 0.556177,
+            "f1": 0.533465,
+            "precision": 0.540828,
+            "recall": 0.546245
+          },
+          {
+            "accuracy": 0.514489,
+            "f1": 0.494622,
+            "precision": 0.506711,
+            "recall": 0.507647
+          }
+        ],
+        "main_score": 0.502419,
         "hf_subset": "default",
         "languages": [
           "sin-Sinh"
@@ -44,42 +80,49 @@
       }
     ]
   },
-  "evaluation_time": 8.247398787993006,
+  "evaluation_time": 10.216291778953746,
   "kg_co2_emissions": null,
-  "date": 1796586446.906644,
+  "date": 1797750914.221,
   "evaluation_phases": [
     {
       "name": "Data loading",
-      "start": 7.509952411055565e-06,
-      "end": 0.7234997359337285,
+      "start": 3.054714761674404e-05,
+      "end": 1.007184857968241,
       "split": "",
       "subset": ""
     },
     {
       "name": "Dataset transform",
-      "start": 0.723509275005199,
-      "end": 0.7235144899459556,
+      "start": 1.007203346118331,
+      "end": 1.0072079859673977,
       "split": "",
       "subset": ""
     },
     {
-      "name": "Encoding samples 1",
-      "start": 0.7256078129867092,
-      "end": 6.913723812904209,
+      "name": "Encoding pair-classification training input 1",
+      "start": 1.1012640250846744,
+      "end": 2.265463666059077,
       "split": "test",
       "subset": "default"
     },
     {
-      "name": "Encoding samples 2",
-      "start": 6.913818491972052,
-      "end": 8.175783640006557,
+      "name": "Encoding pair-classification training input 2",
+      "start": 2.2654992579482496,
+      "end": 2.454394933069125,
       "split": "test",
       "subset": "default"
     },
     {
-      "name": "Scoring",
-      "start": 8.175811629975215,
-      "end": 8.192819790914655,
+      "name": "Encoding pair-classification test input 1",
+      "start": 2.455742278136313,
+      "end": 8.693614118965343,
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "name": "Encoding pair-classification test input 2",
+      "start": 8.69363252306357,
+      "end": 10.023984506027773,
       "split": "test",
       "subset": "default"
     }
