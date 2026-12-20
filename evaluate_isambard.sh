@@ -11,7 +11,6 @@
 #SBATCH --output=logs/simteb_%A_%a.out
 #SBATCH --error=logs/simteb_%A_%a.err
 
-set -euo pipefail
 
 # Use the actual project directory inside SLURM jobs.
 if [[ -n "${SLURM_JOB_ID:-}" ]]; then
