@@ -1,4 +1,3 @@
-
 #!/bin/bash
 #SBATCH --job-name=simteb
 #SBATCH --partition=workq
